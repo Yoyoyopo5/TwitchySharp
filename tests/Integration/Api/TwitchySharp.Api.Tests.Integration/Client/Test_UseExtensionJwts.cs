@@ -1,8 +1,5 @@
-﻿using System.Text.Json;
-using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json.Linq;
+﻿using Microsoft.AspNetCore.Http;
 using TwitchySharp.Api.Authentication;
-using TwitchySharp.Serialization;
 using TwitchySharp.Tests.Unit.Toolkit;
 
 namespace TwitchySharp.Api.Tests.Integration.Client;

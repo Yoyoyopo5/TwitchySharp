@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.DataProtection.KeyManagement;
-using Newtonsoft.Json.Linq;
-using TwitchySharp.Api.Authentication;
+﻿using TwitchySharp.Api.Authentication;
 
 namespace TwitchySharp.Api.Tests.Integration.Client;
 
