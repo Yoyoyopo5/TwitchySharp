@@ -38,6 +38,10 @@ public readonly partial record struct ConduitShardStatus(string Value)
     /// </summary>
     public static ConduitShardStatus WebsocketReceivedInboundTraffic { get; } = new("websocket_received_inbound_traffic");
     /// <summary>
+    /// The client failed to subscribe to events within the required time.
+    /// </summary>
+    public static ConduitShardStatus WebsocketConnectionUnused { get; } = new("websocket_connection_unused");
+    /// <summary>
     /// The Twitch WebSocket server experienced an unexpected error.
     /// </summary>
     public static ConduitShardStatus WebsocketInternalError { get; } = new("websocket_internal_error");
