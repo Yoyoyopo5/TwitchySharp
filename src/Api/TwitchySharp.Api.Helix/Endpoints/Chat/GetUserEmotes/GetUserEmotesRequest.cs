@@ -13,18 +13,22 @@ public record GetUserEmotesRequest
     : TwitchHelixRequest<GetUserEmotesResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/chat/emotes/user";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(UserId),
         ValidScopes = ImmutableHashSet.Create(Scope.UserReadEmotes)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("user_id", UserId)
@@ -44,8 +48,8 @@ public record GetUserEmotesRequest
     /// The user id of a broadcaster you wish to get follower emotes of.
     /// </summary>
     /// <remarks>
-    /// Using this query parameter will guarantee inclusion of the broadcaster's follower emotes in the response body.
-    /// <b>Note:</b> If the user specified in <see cref="UserId"/> is subscribed to the broadcaster specified, their follower emotes will appear in the response body regardless if this query parameter is used.
+    /// Using this query parameter adds the broadcaster's follower emotes to the first page of results, if the user has access to them, for example, because the user follows the broadcaster.
+    /// <b>Note:</b> The response includes a broadcaster's follower emotes only if you specify that broadcaster in this parameter. Subscribing to the broadcaster doesn't add them.
     /// </remarks>
     public UserId? BroadcasterId { get; init; }
 
