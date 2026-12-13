@@ -14,12 +14,12 @@ public record AdSchedule
     /// </summary>
     public required int SnoozeCount { get; init; }
     /// <summary>
-    /// The time when the broadcaster will gain an additional snooze. <see cref="DateTimeOffset.MinValue"> if the channel has no ad scheduled or is not live.
+    /// The time when the broadcaster will gain an additional snooze. <see cref="DateTimeOffset.MinValue"/> if the channel has no ad scheduled or is not live.
     /// </summary>
     [JsonConverter(typeof(UnixSecondsDateTimeOffsetConverter))]
     public required DateTimeOffset SnoozeRefreshAt { get; init; }
     /// <summary>
-    /// The time of the broadcaster’s next scheduled ad. <see cref="DateTimeOffset.MinValue"> if the channel has no ad scheduled.
+    /// The time of the broadcaster’s next scheduled ad. <see cref="DateTimeOffset.MinValue"/> if the channel has no ad scheduled.
     /// </summary>
     [JsonConverter(typeof(UnixSecondsDateTimeOffsetConverter))]
     public required DateTimeOffset NextAdAt { get; init; }
@@ -29,7 +29,7 @@ public record AdSchedule
     [JsonConverter(typeof(SecondsTimeSpanJsonConverter))]
     public required TimeSpan Duration { get; init; }
     /// <summary>
-    /// The time of the broadcaster’s last ad-break. <see cref="DateTimeOffset.MinValue"> if the channel has not run an ad or is not live.
+    /// The time of the broadcaster’s last ad-break. <see cref="DateTimeOffset.MinValue"/> if the channel has not run an ad or is not live.
     /// </summary>
     [JsonConverter(typeof(UnixSecondsDateTimeOffsetConverter))]
     public required DateTimeOffset LastAdAt { get; init; }
