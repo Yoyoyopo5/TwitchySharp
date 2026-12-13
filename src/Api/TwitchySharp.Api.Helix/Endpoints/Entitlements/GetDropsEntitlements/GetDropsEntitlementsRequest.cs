@@ -11,6 +11,10 @@ namespace TwitchySharp.Api.Helix.Entitlements;
 /// Parameter use varies based on the type of token used.
 /// </para>
 /// <para>
+/// Except when you specify <see cref="Ids"/>, or both <see cref="UserId"/> and <see cref="GameId"/> (or <see cref="GameId"/> with a user access token),
+/// the response includes only entitlements granted in the last 6 months.
+/// </para>
+/// <para>
 /// Requires an app or user access token.
 /// </para>
 /// See <see href="https://dev.twitch.tv/docs/api/reference/#get-drops-entitlements">Get Drops Entitlements</see> for more information.
@@ -19,8 +23,11 @@ public record GetDropsEntitlementsRequest
     : TwitchHelixRequest<GetDropsEntitlementsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/entitlements/drops";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("id", Ids?.Select(x => x.ToString()))
@@ -29,6 +36,7 @@ public record GetDropsEntitlementsRequest
             .Add("fulfillment_status", FulfillmentStatus?.Value)
             .Add("after", After?.ToString())
             .Add("first", First?.ToString());
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
