@@ -15,8 +15,11 @@ public record GetClipsRequest
     : TwitchHelixRequest<GetClipsResponseContent>, IForwardPageableRequest, IBackwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/clips";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("id", Query.Ids?.Select(x => x.ToString()))
@@ -28,6 +31,7 @@ public record GetClipsRequest
             .Add("before", Before?.ToString())
             .Add("after", After?.ToString())
             .Add("is_featured", IsFeatured?.ToString());
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
