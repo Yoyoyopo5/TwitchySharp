@@ -259,7 +259,7 @@ I experimented a bit using Claude Code on this project in early 2026, but ended 
 
 ## Contributing
 
-Anyone is welcome to contribute to TwitchySharp. Contributions and input from people using the package especially valuable. All I ask is to not flood the repository with AI slop, since I will have to filter through it, although AI use is not disallowed. You may want to familiarize yourself with the [design priorities](docs/design-priorities.md).
+Anyone is welcome to contribute to TwitchySharp. Contributions and input from people using the package especially valuable. All I ask is to not flood the repository with AI slop, since I will have to filter through it, although AI use is not disallowed. You may want to familiarize yourself with the [design priorities](docs/design-priorities.md). The [architecture](docs/architecture.md), [contributing](docs/contributing.md), and [testing](docs/testing.md) guides describe how the projects fit together, how to build and test, and how to update the library for a Twitch API change.
 
 There are no *strict* rules for contributions, but generally:
 - Avoid trimmer-unsafe reflection
