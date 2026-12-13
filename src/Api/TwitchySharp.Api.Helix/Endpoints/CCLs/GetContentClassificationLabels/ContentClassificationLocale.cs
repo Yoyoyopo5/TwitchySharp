@@ -9,6 +9,7 @@ namespace TwitchySharp.Api.Helix.CCLs;
 [Wrapper<string>]
 public readonly partial record struct ContentClassificationLocale(string Value)
 {
+    public static ContentClassificationLocale Arabic { get; } = new("ar-SA");
     public static ContentClassificationLocale Bulgarian { get; } = new("bg-BG");
     public static ContentClassificationLocale Czech { get; } = new("cs-CZ");
     public static ContentClassificationLocale Danish { get; } = new("da-DK");
@@ -27,7 +28,7 @@ public readonly partial record struct ContentClassificationLocale(string Value)
     public static ContentClassificationLocale Dutch { get; } = new("nl-NL");
     public static ContentClassificationLocale Norwegian { get; } = new("no-NO");
     public static ContentClassificationLocale Polish { get; } = new("pl-PL");
-    public static ContentClassificationLocale PortugueseBrazil { get; } = new("pt-BR"); // Assuming "pt-BR" instead of "pt-BT" as stated in documentation.
+    public static ContentClassificationLocale PortugueseBrazil { get; } = new("pt-BR");
     public static ContentClassificationLocale PortuguesePortugal { get; } = new("pt-PT");
     public static ContentClassificationLocale Romanian { get; } = new("ro-RO");
     public static ContentClassificationLocale Russian { get; } = new("ru-RU");
@@ -35,6 +36,7 @@ public readonly partial record struct ContentClassificationLocale(string Value)
     public static ContentClassificationLocale Swedish { get; } = new("sv-SE");
     public static ContentClassificationLocale Thai { get; } = new("th-TH");
     public static ContentClassificationLocale Turkish { get; } = new("tr-TR");
+    public static ContentClassificationLocale Ukrainian { get; } = new("uk-UA");
     public static ContentClassificationLocale Vietnamese { get; } = new("vi-VN");
     public static ContentClassificationLocale ChineseSimplified { get; } = new("zh-CN");
     public static ContentClassificationLocale ChineseTraditional { get; } = new("zh-TW");
