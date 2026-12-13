@@ -16,10 +16,14 @@ public record UpdateConduitShardsRequest
     : TwitchHelixRequest<UpdateConduitShardsResponseContent>,
     IAuthenticatedTwitchRequest<TwitchRequestAuthenticationContext<TwitchIdentity.Client>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/eventsub/conduits/shards";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Patch;
+    /// <inheritdoc/>
     public TwitchRequestAuthenticationContext<TwitchIdentity.Client> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
+    /// <inheritdoc/>
     public override object? ContentObject => ShardUpdates;
 
     /// <summary>
