@@ -18,18 +18,21 @@ public record CreateExtensionSecretRequest
     : TwitchHelixRequest<CreateExtensionSecretResponseContent>,
     IAuthenticatedTwitchRequest<TwitchRequestAuthenticationContext<TwitchIdentity.Extension>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/extensions/jwt/secrets";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Post;
     private TwitchRequestAuthenticationContext<TwitchIdentity.Extension> DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.Extension(ExtensionId)
     };
+    /// <inheritdoc/>
     public TwitchRequestAuthenticationContext<TwitchIdentity.Extension> AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
-
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("extension_id", ExtensionId)
