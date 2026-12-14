@@ -18,18 +18,22 @@ public record CreatePredictionRequest
     : TwitchHelixRequest<CreatePredictionResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/predictions";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Post;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(Prediction.BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManagePredictions)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     public override object? ContentObject => Prediction;
 
     /// <summary>
@@ -60,7 +64,7 @@ public record CreatePredictionRequestData
     public required CreatePredictionOutcome[] Outcomes { get; init; }
     /// <summary>
     /// The length of time that the prediction will be active for.
-    /// The minimum is 30 seconds and the maximum is 1800 seconds (30 minutes).
+    /// The minimum is 1 seconds and the maximum is 1800 seconds (30 minutes).
     /// </summary>
     [JsonConverter(typeof(SecondsTimeSpanJsonConverter))]
     public required TimeSpan PredictionWindow { get; init; }
