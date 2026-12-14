@@ -9,6 +9,6 @@ public record GetUnbanRequestsResponseContent
     /// The list of unban requests.
     /// </summary>
     public required UnbanRequest[] Data { get; init; }
-    /// <inheritdoc cref="Models.Pagination"/>
+    /// <inheritdoc cref="Api.Pagination"/>
     public required Pagination Pagination { get; init; }
 }
