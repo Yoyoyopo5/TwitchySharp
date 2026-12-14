@@ -15,13 +15,17 @@ public record GetExtensionLiveChannelsRequest
     : TwitchHelixRequest<GetExtensionLiveChannelsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/extensions/live";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("extension_id", ExtensionId)
             .Add("first", First?.ToString())
             .Add("after", After?.ToString());
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
@@ -44,18 +48,4 @@ public record GetExtensionLiveChannelsRequest
 
     /// <inheritdoc/>
     public PaginationCursor? After { get; init; }
-
-    public override ValueTask<TwitchResponse<GetExtensionLiveChannelsResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
-        => response.StatusCode switch
-        {
-            // As per docs:
-            // The extension specified in the extension_id query parameter was not found or it's not being used in a live stream.
-            // Let's return an empty list here instead of the 404. We could return a special error as well.
-            HttpStatusCode.NotFound => ValueTask.FromResult(new TwitchResponse<GetExtensionLiveChannelsResponseContent>(new GetExtensionLiveChannelsResponseContent()
-            {
-                Data = [],
-                Pagination = new()
-            })),
-            _ => base.CreateResponse(response, ct)
-        };
 }
