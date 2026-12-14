@@ -56,11 +56,27 @@ public record EventSubSubscription
     /// See <see href="https://dev.twitch.tv/docs/eventsub/manage-subscriptions/#subscription-limits">subscription limits</see>.
     /// </remarks>
     public required int Cost { get; init; }
+    /// <summary>
+    /// Whether notifications are batched.
+    /// </summary>
+    /// <remarks>
+    /// Included only if <see langword="true"/>.
+    /// Only supported by <see cref="EventSubSubscriptionType.DropEntitlementGrant"/> subscriptions.
+    /// </remarks>
+    public bool? IsBatchingEnabled { get; init; }
 }
 
+/// <summary>
+/// An error that occurs when an <see cref="EventSubSubscription"/> cannot be converted to a <see cref="EventSubSubscriptionSpecification"/>
+/// because the <see cref="EventSubSubscriptionType"/> is not registered.
+/// </summary>
+/// <param name="UnregisteredType">The subscription type that is not registered.</param>
 public record MissingEventSubSubscriptionTypeError(EventSubSubscriptionType UnregisteredType)
     : Error("The EventSubSubscription subscription type was not found in the provided registry."); 
 
+/// <summary>
+/// Static extension methods for <see cref="EventSubSubscription"/>.
+/// </summary>
 public static class EventSubSubscriptionExtensions
 {
     /// <summary>
@@ -171,16 +187,16 @@ public static class EventSubSubscriptionExtensions
     }
 
     /// <summary>
-    /// Create a <see cref="IEventSubSubscriptionTypeSpecification"/> from an existing <see cref="EventSubSubscription"/>.
+    /// Create a <see cref="EventSubSubscriptionTypeSpecification"/> from an existing <see cref="EventSubSubscription"/>.
     /// </summary>
-    /// <param name="subscription">The <see cref="EventSubSubscription"/> to create the <see cref="IEventSubSubscriptionTypeSpecification"/> from.</param>
+    /// <param name="subscription">The <see cref="EventSubSubscription"/> to create the <see cref="EventSubSubscriptionTypeSpecification"/> from.</param>
     /// <param name="registry">
     /// The <see cref="EventSubSubscriptionType"/> registry to use.
-    /// This represents a mapping between the <see cref="EventSubSubscription.Condition"/> and a derived <see cref="IEventSubSubscriptionTypeSpecification"/> factory function.
+    /// This represents a mapping between the <see cref="EventSubSubscription.Condition"/> and a derived <see cref="EventSubSubscriptionTypeSpecification"/> factory function.
     /// Leave <see langword="null"/> to use the <see cref="DefaultSubscriptionTypeSpecificationRegistry"/>.
     /// You may extend the default with your own types that implement <see cref="IConditionConstructable{T}"/>.
     /// </param>
-    /// <returns></returns>
+    /// <returns>A <see cref="Result{T}"/> of <see cref="EventSubSubscriptionTypeSpecification"/>.</returns>
     public static Result<EventSubSubscriptionTypeSpecification> ToSubscriptionTypeSpecification(
         this EventSubSubscription subscription,
         IReadOnlyDictionary<EventSubSubscriptionType, Func<IReadOnlyDictionary<ConditionKey, string>, Result<EventSubSubscriptionTypeSpecification>>>? registry = null)
