@@ -8,16 +8,19 @@ namespace TwitchySharp.Api.Helix.Games;
 /// See <see href="https://dev.twitch.tv/docs/api/reference/#get-top-games">Get Top Games</see> for more information.
 /// </remarks>
 public record GetTopGamesRequest
-    : TwitchHelixRequest<GetTopGamesResponseContent>, IForwardPageableRequest, IBackwardPageableRequest,
+    : TwitchHelixRequest<GetTopGamesResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/games/top";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("first", First?.ToString())
-            .Add("after", After?.ToString())
-            .Add("before", Before?.ToString());
+            .Add("after", After?.ToString());
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
@@ -32,7 +35,4 @@ public record GetTopGamesRequest
 
     /// <inheritdoc/>
     public PaginationCursor? After { get; init; }
-
-    /// <inheritdoc/>
-    public PaginationCursor? Before { get; init; }
 }
