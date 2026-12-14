@@ -21,18 +21,21 @@ public record SendExtensionPubSubMessageRequest
     : TwitchHelixRequest<SendExtensionPubSubMessageResponseContent>,
     IAuthenticatedTwitchRequest<TwitchRequestAuthenticationContext<TwitchIdentity.Extension>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/extensions/pubsub";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Post;
     private TwitchRequestAuthenticationContext<TwitchIdentity.Extension> DefaultAuthenticationContext => new()
     {
         Identity = new(ExtensionId, Message is BroadcastPubSubMessageData broadcast ? broadcast.BroadcasterId : null)
     };
+    /// <inheritdoc/>
     public TwitchRequestAuthenticationContext<TwitchIdentity.Extension> AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
-
+    /// <inheritdoc/>
     public override object? ContentObject => Message;
 
     /// <summary>
@@ -46,6 +49,7 @@ public record SendExtensionPubSubMessageRequest
     /// </summary>
     public required SendExtensionPubSubMessageRequestData Message { get; init; }
 
+    /// <inheritdoc/>
     public override ValueTask<TwitchResponse<SendExtensionPubSubMessageResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
         => EmptyResponse.Create<SendExtensionPubSubMessageResponseContent>(response, ct);
 }
@@ -94,7 +98,7 @@ public record GlobalPubSubMessageData
 
 /// <summary>
 /// Used to send a PubSub message to a specific broadcaster or specific user through Whispers.
-/// Be sure to set the <see cref="ExtensionJwtPayload.ChannelId"/> to the user id of the channel you want to broadcast to.
+/// Be sure to set the <c>ChannelId</c> role of the extension JWT to the user id of the channel you want to broadcast to.
 /// </summary>
 public record BroadcastPubSubMessageData
     : SendExtensionPubSubMessageRequestData
