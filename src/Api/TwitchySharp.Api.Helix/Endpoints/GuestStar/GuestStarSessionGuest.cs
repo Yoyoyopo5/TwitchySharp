@@ -26,14 +26,6 @@ public record GuestStarSessionGuest
     /// </summary>
     public required UserId UserId { get; init; }
     /// <summary>
-    /// Display name of the guest assigned to this slot.
-    /// </summary>
-    public UserName? UserDisplayName { get; init; }
-    /// <summary>
-    /// Login (username) of the guest assigned to this slot.
-    /// </summary>
-    public UserLogin? UserLogin { get; init; }
-    /// <summary>
     /// Value from 0 to 100 representing the host’s volume setting for this guest.
     /// </summary>
     public required GuestStarVolume Volume { get; init; }
@@ -44,9 +36,9 @@ public record GuestStarSessionGuest
     /// <summary>
     /// Information about the guest’s audio settings.
     /// </summary>
-    public GuestStarSessionGuestMediaSettings? AudioSettings { get; init; }
+    public GuestStarSessionGuestMediaSettings? Audio { get; init; }
     /// <summary>
     /// Information about the guest’s video settings.
     /// </summary>
-    public GuestStarSessionGuestMediaSettings? VideoSettings { get; init; }
+    public GuestStarSessionGuestMediaSettings? Video { get; init; }
 }
