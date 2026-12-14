@@ -9,6 +9,6 @@ public record GetModeratorsResponseContent
     /// The list of moderators for the specified channel.
     /// </summary>
     public required Moderator[] Data { get; init; }
-    /// <inheritdoc cref="Models.Pagination"/>
+    /// <inheritdoc cref="Api.Pagination"/>
     public required Pagination Pagination { get; init; }
 }
