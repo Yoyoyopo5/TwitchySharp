@@ -34,6 +34,10 @@ public readonly partial record struct EventSubSubscriptionStatus(string Value)
     /// </summary>
     public static EventSubSubscriptionStatus ModeratorRemoved { get; } = new("moderator_removed");
     /// <summary>
+    /// The <see href="https://help.twitch.tv/s/article/stream-together#settings:~:text=Stream%20Together%20mods%20can%20take%20actions%20like%20inviting%20guests%2C%20reporting%20guests%2C%20removing%20guests%2C%20muting%20guests%2C%20and%20turning%20off%20guests%20video.">Guest Star moderator</see> that authorized the subscription is no longer one of the broadcaster's Guest Star moderators.
+    /// </summary>
+    public static EventSubSubscriptionStatus GuestStarModeratorRemoved { get; } = new("guest_star_moderator_removed");
+    /// <summary>
     /// One of the users specified in the Condition object was removed.
     /// </summary>
     public static EventSubSubscriptionStatus UserRemoved { get; } = new("user_removed");
