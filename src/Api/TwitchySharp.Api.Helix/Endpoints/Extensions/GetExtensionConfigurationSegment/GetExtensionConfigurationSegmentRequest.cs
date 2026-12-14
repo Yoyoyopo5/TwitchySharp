@@ -18,18 +18,21 @@ public record GetExtensionConfigurationSegmentRequest
     : TwitchHelixRequest<GetExtensionConfigurationSegmentResponseContent>,
     IAuthenticatedTwitchRequest<TwitchRequestAuthenticationContext<TwitchIdentity.Extension>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/extensions/configurations";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private TwitchRequestAuthenticationContext<TwitchIdentity.Extension> DefaultAuthenticationContext => new()
     {
         Identity = new(ExtensionId, BroadcasterId)
     };
+    /// <inheritdoc/>
     public TwitchRequestAuthenticationContext<TwitchIdentity.Extension> AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
-
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
