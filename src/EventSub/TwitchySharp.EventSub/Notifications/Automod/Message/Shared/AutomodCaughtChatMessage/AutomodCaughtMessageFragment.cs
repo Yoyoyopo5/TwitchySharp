@@ -14,11 +14,11 @@ public record AutomodCaughtMessageFragment
     /// </summary>
     public required string Text { get; init; }
     /// <summary>
-    /// The emote that triggered the Automod, if any.
+    /// The emote of the fragment, if any.
     /// </summary>
     public AutomodCaughtChatEmote? Emote { get; init; }
     /// <summary>
-    /// The bits cheermote that triggered the Automod, if any.
+    /// The bits cheermote of the fragment, if any.
     /// </summary>
     public AutomodCaughtCheermote? Cheermote { get; init; }
 }

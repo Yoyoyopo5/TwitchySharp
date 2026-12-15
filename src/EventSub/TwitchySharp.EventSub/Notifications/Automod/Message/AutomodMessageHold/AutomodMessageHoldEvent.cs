@@ -47,7 +47,6 @@ public record AutomodMessageHoldEvent
     public required AutomodMessageCategory Category { get; init; }
     /// <summary>
     /// The level of severity for the caught message.
-    /// Ranges from 1 to 4.
     /// </summary>
     public required AutomodCaughtMessageSeverity Level { get; init; }
 }
