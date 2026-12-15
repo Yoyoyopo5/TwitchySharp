@@ -8,7 +8,12 @@ namespace TwitchySharp.EventSub.Notifications;
 [Wrapper<string>]
 public readonly partial record struct AutomodMessageUpdateStatus(string Value)
 {
+    /// <summary>
+    /// The message was approved by a moderator.
+    /// </summary>
     public static AutomodMessageUpdateStatus Approved { get; } = new("approved");
+    /// <summary>
+    /// The message was denied by a moderator.
+    /// </summary>
     public static AutomodMessageUpdateStatus Denied { get; } = new("denied");
-    public static AutomodMessageUpdateStatus Expired { get; } = new("expired");
 }
