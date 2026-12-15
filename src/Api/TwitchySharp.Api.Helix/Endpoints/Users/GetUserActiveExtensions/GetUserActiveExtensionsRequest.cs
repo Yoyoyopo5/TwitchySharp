@@ -16,7 +16,9 @@ public record GetUserActiveExtensionsRequest
     : TwitchHelixRequest<GetUserActiveExtensionsResponseContent>,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/users/extensions";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private ITwitchRequestAuthenticationContext<TwitchIdentity> DefaultAuthenticationContext
         => IncludeUnderDevelopment
@@ -26,11 +28,13 @@ public record GetUserActiveExtensionsRequest
             ValidScopes = ImmutableHashSet.Create(Scope.UserReadBroadcast, Scope.UserEditBroadcast)
         }
         : TwitchRequestAuthenticationContext.Default;
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("user_id", UserId);
