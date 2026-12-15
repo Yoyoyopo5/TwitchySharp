@@ -3,7 +3,7 @@ using TwitchySharp.Infrastructure.Functional;
 
 namespace TwitchySharp.Api.Helix.EventSub.Subscriptions;
 /// <summary>
-/// The broadcaster or a moderator approves or denies a message that AutoMod held for review.
+/// Sends a notification when the broadcaster or a moderator approves or denies a message that AutoMod held for review.
 /// </summary>
 /// <remarks>
 /// <para>

@@ -3,7 +3,7 @@ using TwitchySharp.Infrastructure.Functional;
 
 namespace TwitchySharp.Api.Helix.EventSub.Subscriptions;
 /// <summary>
-/// A broadcaster's AutoMod settings are saved, even if no level changed.
+/// Send a notification when a broadcaster's AutoMod settings are saved, even if no level changed.
 /// </summary>
 /// <remarks>
 /// <para>

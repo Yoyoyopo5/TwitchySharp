@@ -2,9 +2,8 @@ using System.Collections.Immutable;
 using TwitchySharp.Infrastructure.Functional;
 
 namespace TwitchySharp.Api.Helix.EventSub.Subscriptions;
-
 /// <summary>
-/// A user is notified if a message is caught by automod for review.
+/// Sends a notification when a chatter's message is held for review.
 /// </summary>
 /// <remarks>
 /// <para>

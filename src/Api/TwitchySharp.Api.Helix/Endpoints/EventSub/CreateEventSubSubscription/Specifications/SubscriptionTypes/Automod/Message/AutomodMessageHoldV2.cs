@@ -3,8 +3,7 @@ using TwitchySharp.Infrastructure.Functional;
 
 namespace TwitchySharp.Api.Helix.EventSub.Subscriptions;
 /// <summary>
-/// A user is notified if a message is caught by automod for review.
-/// Only public blocked terms trigger notifications, not private ones.
+/// Sends a notification when a chatter's message is held for review.
 /// </summary>
 /// <remarks>
 /// <para>
