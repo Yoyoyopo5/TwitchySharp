@@ -16,18 +16,22 @@ public record UpdateChannelStreamScheduleRequest
     : TwitchHelixRequest<UpdateChannelStreamScheduleResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/schedule/settings";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Patch;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(Settings.BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageSchedule)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", Settings.BroadcasterId)
@@ -40,7 +44,7 @@ public record UpdateChannelStreamScheduleRequest
     /// The request parameters.
     /// </summary>
     public required UpdateChannelStreamScheduleRequestParameters Settings { get; init; }
-
+    /// <inheritdoc/>
     public override ValueTask<TwitchResponse<UpdateChannelStreamScheduleResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
         => EmptyResponse.Create<UpdateChannelStreamScheduleResponseContent>(response, ct);
 }
@@ -94,11 +98,11 @@ public record UpdateChannelStreamScheduleRequestParameters
     /// </summary>
     public bool? IsVacationEnabled { get; private init; }
     /// <summary>
-    /// The date and time of when the broadcaster�fs vacation starts. 
+    /// The date and time of when the broadcaster's vacation starts. 
     /// </summary>
     public DateTimeOffset? VacationStartTime { get; private init; }
     /// <summary>
-    /// The date and time of when the broadcaster�fs vacation ends.
+    /// The date and time of when the broadcaster's vacation ends.
     /// </summary>
     public DateTimeOffset? VacationEndTime { get; private init; }
     /// <summary>

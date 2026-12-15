@@ -17,22 +17,27 @@ public record UpdateChannelStreamScheduleSegmentRequest
     : TwitchHelixRequest<UpdateChannelStreamScheduleSegmentResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/schedule/segment";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Patch;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageSchedule)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
             .Add("id", SegmentId);
+    /// <inheritdoc/>
     public override object? ContentObject => SegmentSettings;
 
     /// <summary>
