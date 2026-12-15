@@ -1,6 +1,6 @@
 ﻿namespace TwitchySharp.Api.Helix.Search;
 /// <summary>
-/// Gets the channels that match the specified query and have streamed content within the past 6 months.
+/// Gets the channels that match the specified query.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -12,14 +12,18 @@ public record SearchChannelsRequest
     : TwitchHelixRequest<SearchChannelsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/search/channels";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("query", Query)
             .Add("live_only", LiveOnly?.ToString())
             .Add("first", First?.ToString())
             .Add("after", After?.Value);
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
