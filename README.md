@@ -28,12 +28,12 @@ if (response.Error is not null)
 }
 ```
 
-Alternatively, if your operation has a return type, you can use the functional `Match` method:
+Alternatively, if your operation has a return type, you can use the functional `Match<T>` method:
 
 ```cs
 var response = client.SendAsync(request, ct);
-bool success = response.Map(
-  content => true 
+bool success = response.Match(
+  content => true,
   error => false
 );
 ```
