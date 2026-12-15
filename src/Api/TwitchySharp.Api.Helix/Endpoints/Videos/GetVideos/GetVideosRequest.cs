@@ -13,8 +13,11 @@ public record GetVideosRequest
     : TwitchHelixRequest<GetVideosResponseContent>, IForwardPageableRequest, IBackwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/videos";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("id", Query.Ids?.Select(x => x.Value))
@@ -27,6 +30,7 @@ public record GetVideosRequest
             .Add("first", First?.ToString())
             .Add("after", After?.Value)
             .Add("before", Before?.Value);
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
