@@ -15,13 +15,16 @@ public record DeleteVideosRequest
     : TwitchHelixRequest<DeleteVideosResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/videos";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Delete;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(UserId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageVideos)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
@@ -31,7 +34,7 @@ public record DeleteVideosRequest
     /// The user id of the broadcaster who owns the videos to delete.
     /// </summary>
     public required UserId UserId { get; init; }
-
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("id", Ids.Select(x => x.Value));
