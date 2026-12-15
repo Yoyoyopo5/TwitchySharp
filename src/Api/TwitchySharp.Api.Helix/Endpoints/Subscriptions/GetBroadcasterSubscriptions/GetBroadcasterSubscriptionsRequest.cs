@@ -15,18 +15,22 @@ public record GetBroadcasterSubscriptionsRequest
     : TwitchHelixRequest<GetBroadcasterSubscriptionsResponseContent>, IForwardPageableRequest, IBackwardPageableRequest,
     IAuthenticatedTwitchRequest<UserSupportingPriorAuthorizationAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/subscriptions";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private UserSupportingPriorAuthorizationAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelReadSubscriptions)
     };
+    /// <inheritdoc/>
     public UserSupportingPriorAuthorizationAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
