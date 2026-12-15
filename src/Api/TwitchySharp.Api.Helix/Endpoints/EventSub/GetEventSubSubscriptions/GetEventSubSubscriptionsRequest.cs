@@ -16,18 +16,21 @@ public record GetEventSubSubscriptionsRequest
     : TwitchHelixRequest<GetEventSubSubscriptionsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/eventsub/subscriptions";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private ITwitchRequestAuthenticationContext<TwitchIdentity> DefaultAuthenticationContext
         => WebsocketIdentity is not null
         ? new TwitchRequestAuthenticationContext<TwitchIdentity.User>() { Identity = WebsocketIdentity }
         : TwitchRequestAuthenticationContext.Default;
-
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("status", Status?.Value)
@@ -69,7 +72,7 @@ public record GetEventSubSubscriptionsRequest
     /// Specify this parameter to filter the returned list by a specific user.
     /// </summary>
     /// <remarks>
-    /// Only subscriptions that were created for this user are returned.
+    /// The response contains subscriptions where this id matches a user id that you specified in the condition when you created the subscription.
     /// </remarks>
     public UserId? UserId { get; init; }
 

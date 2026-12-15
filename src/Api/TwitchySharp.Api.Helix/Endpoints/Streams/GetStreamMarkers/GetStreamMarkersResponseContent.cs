@@ -9,6 +9,6 @@ public record GetStreamMarkersResponseContent
     /// The list of markers grouped by the user that created the marks.
     /// </summary>
     public required UserStreamMarkers[] Data { get; init; }
-    /// <inheritdoc cref="Models.Pagination"/>
+    /// <inheritdoc cref="Api.Pagination"/>
     public required Pagination Pagination { get; init; }
 }

@@ -11,13 +11,17 @@ public record GetGamesRequest
     : TwitchHelixRequest<GetGamesResponseContent>,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/games";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("id", Games.OfType<GameIdQuery>().Select(x => x.GameId.Value))
             .Add("name", Games.OfType<GameNameQuery>().Select(x => x.GameName))
             .Add("igdb_id", Games.OfType<GameIgdbQuery>().Select(x => x.IgdbId.Value));
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 

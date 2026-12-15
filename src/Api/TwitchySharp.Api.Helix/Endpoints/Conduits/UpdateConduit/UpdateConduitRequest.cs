@@ -16,10 +16,14 @@ public record UpdateConduitRequest
     : TwitchHelixRequest<UpdateConduitResponseContent>,
     IAuthenticatedTwitchRequest<TwitchRequestAuthenticationContext<TwitchIdentity.Client>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/eventsub/conduits";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Patch;
+    /// <inheritdoc/>
     public TwitchRequestAuthenticationContext<TwitchIdentity.Client> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
+    /// <inheritdoc/>
     public override object? ContentObject => ConduitData;
 
     /// <summary>
@@ -40,5 +44,8 @@ public record UpdateConduitRequestData
     /// <summary>
     /// The new number of shards to assign to this conduit.
     /// </summary>
+    /// <remarks>
+    /// The minimum is 1 and the maximum is 20,000.
+    /// </remarks>
     public required int ShardCount { get; init; }
 }

@@ -17,13 +17,16 @@ public record UpdateUserExtensionsRequest
     : TwitchHelixRequest<UpdateUserExtensionsResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/users/extensions";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Put;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(UserId),
         ValidScopes = ImmutableHashSet.Create(Scope.UserEditBroadcast)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
@@ -50,6 +53,7 @@ public record UpdateUserExtensionsRequest
     // If you try to activate an extension that doesn't support the type, 200 OK is returned but config is not updated.
     // This endpoint has a lot of "slient failures" where 200 OK is returned for requests that should be 400 Bad Request.
     // Likewise, it acts more like a PATCH request than a PUT, where you can update individual slots without including the rest.
+    /// <inheritdoc/>
     public override object? ContentObject => new UpdateUserExtensionsRequestData(Extensions);
 
     /// <summary>

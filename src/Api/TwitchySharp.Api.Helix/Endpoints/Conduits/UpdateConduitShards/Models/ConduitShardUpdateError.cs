@@ -1,10 +1,9 @@
-﻿
-namespace TwitchySharp.Api.Helix.Conduits;
+﻿namespace TwitchySharp.Api.Helix.Conduits;
 
 /// <summary>
 /// Contains data about an error that occurred when updating a conduit shard.
 /// </summary>
-public record ConduitUpdateError
+public record ConduitShardUpdateError
 {
     /// <summary>
     /// The id of the shard that had the error.
@@ -17,5 +16,5 @@ public record ConduitUpdateError
     /// <summary>
     /// Error code used to represent a specific error condition while attempting to update a shard.
     /// </summary>
-    public required string Code { get; init; }
+    public required ConduitShardUpdateErrorCode Code { get; init; }
 }

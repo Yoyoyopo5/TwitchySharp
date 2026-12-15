@@ -20,7 +20,9 @@ public record GetUsersRequest
     : TwitchHelixRequest<GetUsersResponseContent>,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/users";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private ITwitchRequestAuthenticationContext<TwitchIdentity> DefaultAuthenticationContext
         => IncludeEmailFor.HasValue
@@ -30,11 +32,13 @@ public record GetUsersRequest
             ValidScopes = ImmutableHashSet.Create(Scope.UserReadEmail)
         }
         : TwitchRequestAuthenticationContext.Default;
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("id", UserIds?.Select(x => x.Value))

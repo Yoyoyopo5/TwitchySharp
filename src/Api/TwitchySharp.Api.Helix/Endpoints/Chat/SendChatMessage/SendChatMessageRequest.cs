@@ -16,18 +16,22 @@ public record SendChatMessageRequest
     : TwitchHelixRequest<SendChatMessageResponseContent>,
     IAuthenticatedTwitchRequest<UserSupportingPriorAuthorizationAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/chat/messages";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Post;
     private UserSupportingPriorAuthorizationAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(Message.SenderId),
         ValidScopes = ImmutableHashSet.Create(Scope.UserWriteChat)
     };
+    /// <inheritdoc/>
     public UserSupportingPriorAuthorizationAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     public override object? ContentObject => Message;
 
     /// <summary>
@@ -68,7 +72,7 @@ public record SendChatMessageRequestData
     public MessageId? ReplyParentMessageId { get; init; }
 
     /// <summary>
-    /// Determines if the chat message is sent only to the source channel (defined by broadcaster_id) during a shared chat session.
+    /// Determines if the chat message is sent only to the source channel (defined by <see cref="BroadcasterId"/>) during a shared chat session.
     /// This has no effect if the message is not sent during a shared chat session.
     /// </summary>
     /// <remarks>
@@ -76,6 +80,7 @@ public record SendChatMessageRequestData
     /// It cannot be specified when a user access token is used, and will instead result in an HTTP 400 error.
     /// <br/>
     /// The default value is <see langword="true"/>.
+    /// If you prefer to send a chat message to all channels in a shared chat session, set this parameter to <see langword="false"/>.
     /// </remarks>
     public bool? ForSourceOnly { get; init; }
 

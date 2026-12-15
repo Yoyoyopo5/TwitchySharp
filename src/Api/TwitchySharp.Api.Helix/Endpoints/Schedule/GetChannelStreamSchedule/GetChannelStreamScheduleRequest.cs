@@ -15,8 +15,11 @@ public record GetChannelStreamScheduleRequest
     : TwitchHelixRequest<GetChannelStreamScheduleResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/schedule";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
@@ -24,6 +27,7 @@ public record GetChannelStreamScheduleRequest
             .Add("start_time", StartTime?.UtcDateTime.ToRfc3339())
             .Add("first", First?.ToString())
             .Add("after", After?.Value);
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 

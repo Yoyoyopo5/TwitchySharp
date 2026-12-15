@@ -11,6 +11,6 @@ public record GetPollsResponseContent
     /// The list is empty if the broadcaster hasn't created polls.
     /// </summary>
     public required ChatPoll[] Data { get; init; }
-    /// <inheritdoc cref="Models.Pagination"/>
+    /// <inheritdoc cref="Api.Pagination"/>
     public required Pagination Pagination { get; init; }
 }

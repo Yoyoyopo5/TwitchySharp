@@ -17,18 +17,22 @@ public record CreatePollRequest
     : TwitchHelixRequest<CreatePollResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/polls";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Post;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(Poll.BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManagePolls)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     public override object? ContentObject => Poll;
 
     /// <summary>

@@ -21,4 +21,18 @@ public readonly partial record struct TwitchVideoType(string Value)
     /// A video that the broadcaster uploaded to their video library.
     /// </summary>
     public static TwitchVideoType Upload { get; } = new("upload");
+    /// <summary>
+    /// A past Premiere.
+    /// </summary>
+    /// <remarks>
+    /// Returned only when you get videos by id.
+    /// </remarks>
+    public static TwitchVideoType PastPremiere { get; } = new("past_premiere");
+    /// <summary>
+    /// Gets the video type representing a premiere upload.
+    /// </summary>
+    /// <remarks>
+    /// Returned only when you get videos by id.
+    /// </remarks>
+    public static TwitchVideoType PremiereUpload { get; } = new("premiere_upload");
 }

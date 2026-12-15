@@ -12,27 +12,30 @@ namespace TwitchySharp.Api.Helix.Streams;
 /// See <see href="https://dev.twitch.tv/docs/api/reference/#get-stream-markers">Get Stream Markers</see> for more information.
 /// </remarks>
 public record GetStreamMarkersRequest
-    : TwitchHelixRequest<GetStreamMarkersResponseContent>, IForwardPageableRequest, IBackwardPageableRequest,
+    : TwitchHelixRequest<GetStreamMarkersResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/streams/markers";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(UserId),
         ValidScopes = ImmutableHashSet.Create(Scope.UserReadBroadcast, Scope.ChannelManageBroadcast)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("user_id", Query.UserId)
             .Add("video_id", Query.VideoId)
             .Add("first", First?.ToString())
-            .Add("before", Before?.Value)
             .Add("after", After?.Value);
 
     /// <summary>
@@ -58,8 +61,6 @@ public record GetStreamMarkersRequest
     public PaginationAmount? First { get; init; }
     /// <inheritdoc/>
     public PaginationCursor? After { get; init; }
-    /// <inheritdoc/>
-    public PaginationCursor? Before { get; init; }
 }
 
 /// <summary>

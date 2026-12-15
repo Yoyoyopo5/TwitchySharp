@@ -13,18 +13,22 @@ public record DeleteGuestStarInviteRequest
     : TwitchHelixRequest<DeleteGuestStarInviteResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/guest_star/invites";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Delete;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(ModeratorId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageGuestStar, Scope.ModeratorManageGuestStar)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
@@ -55,6 +59,7 @@ public record DeleteGuestStarInviteRequest
     /// </summary>
     public required UserId GuestId { get; init; }
 
+    /// <inheritdoc/>
     public override ValueTask<TwitchResponse<DeleteGuestStarInviteResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
         => EmptyResponse.Create<DeleteGuestStarInviteResponseContent>(response, ct);
 }

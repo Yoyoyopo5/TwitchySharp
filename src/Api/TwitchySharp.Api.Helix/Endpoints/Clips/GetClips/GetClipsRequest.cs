@@ -12,11 +12,14 @@ namespace TwitchySharp.Api.Helix.Clips;
 /// See <see href="https://dev.twitch.tv/docs/api/reference/#get-clips">Get Clips</see> for more information.
 /// </remarks>
 public record GetClipsRequest
-    : TwitchHelixRequest<GetClipsResponseContent>, IForwardPageableRequest, IBackwardPageableRequest,
+    : TwitchHelixRequest<GetClipsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/clips";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("id", Query.Ids?.Select(x => x.ToString()))
@@ -25,9 +28,9 @@ public record GetClipsRequest
             .Add("started_at", StartedAt?.UtcDateTime.ToRfc3339())
             .Add("ended_at", EndedAt?.UtcDateTime.ToRfc3339())
             .Add("first", First?.ToString())
-            .Add("before", Before?.ToString())
             .Add("after", After?.ToString())
             .Add("is_featured", IsFeatured?.ToString());
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
@@ -66,9 +69,6 @@ public record GetClipsRequest
 
     /// <inheritdoc/>
     public PaginationCursor? After { get; init; }
-
-    /// <inheritdoc/>
-    public PaginationCursor? Before { get; init; }
 
     /// <summary>
     /// Determines whether the response includes featured clips.

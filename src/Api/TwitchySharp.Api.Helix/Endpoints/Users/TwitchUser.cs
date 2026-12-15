@@ -44,8 +44,10 @@ public record TwitchUser
     public required Uri OfflineImageUrl { get; init; }
     /// <summary>
     /// The user’s verified email address. 
-    /// The object includes this field only if the user access token includes <see cref="Scope.UserReadEmail"/> and the token was created by this specific user.
     /// </summary>
+    /// <remarks>
+    /// The object includes this only if the user access token includes <see cref="Scope.UserReadEmail"/>, the token was created by this specific user, and the email address has been verified.
+    /// </remarks>
     public UserEmail? Email { get; init; }
     /// <summary>
     /// The date and time the user's account was created.

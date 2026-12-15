@@ -16,18 +16,22 @@ public record GetBlockedTermsRequest
     : TwitchHelixRequest<GetBlockedTermsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<UserSupportingPriorAuthorizationAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/moderation/blocked_terms";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private UserSupportingPriorAuthorizationAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(ModeratorId),
         ValidScopes = ImmutableHashSet.Create(Scope.ModeratorReadBlockedTerms, Scope.ModeratorManageBlockedTerms)
     };
+    /// <inheritdoc/>
     public UserSupportingPriorAuthorizationAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)

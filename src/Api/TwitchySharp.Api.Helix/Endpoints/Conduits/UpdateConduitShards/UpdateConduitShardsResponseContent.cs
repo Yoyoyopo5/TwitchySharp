@@ -11,5 +11,5 @@ public record UpdateConduitShardsResponseContent
     /// <summary>
     /// List of unsuccessful updates.
     /// </summary>
-    public required ConduitUpdateError[] Errors { get; init; }
+    public required ConduitShardUpdateError[] Errors { get; init; }
 }

@@ -12,28 +12,31 @@ namespace TwitchySharp.Api.Helix.Moderation;
 /// See <see href="https://dev.twitch.tv/docs/api/reference/#get-banned-users">Get Banned Users</see> for more information.
 /// </remarks>
 public record GetBannedUsersRequest
-    : TwitchHelixRequest<GetBannedUsersResponseContent>, IForwardPageableRequest, IBackwardPageableRequest,
+    : TwitchHelixRequest<GetBannedUsersResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<UserSupportingPriorAuthorizationAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/moderation/banned";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
     private UserSupportingPriorAuthorizationAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ModerationRead, Scope.ModeratorManageBannedUsers)
     };
+    /// <inheritdoc/>
     public UserSupportingPriorAuthorizationAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
             .Add("user_id", UserIds?.Select(x => x.Value))
             .Add("first", First?.ToString())
-            .Add("after", After?.Value)
-            .Add("before", Before?.Value);
+            .Add("after", After?.Value);
 
     /// <summary>
     /// The user id of the broadcaster (channel) to get banned users for.
@@ -61,7 +64,4 @@ public record GetBannedUsersRequest
 
     /// <inheritdoc/>
     public PaginationCursor? After { get; init; }
-
-    /// <inheritdoc/>
-    public PaginationCursor? Before { get; init; }
 }

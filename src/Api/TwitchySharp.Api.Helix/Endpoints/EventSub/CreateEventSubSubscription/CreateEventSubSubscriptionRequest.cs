@@ -69,16 +69,25 @@ public partial record CreateEventSubSubscriptionRequest
                 : new EventSubSubscriptionId(m.Value);
         }
     }
+
+    /// <summary>
+    /// An error that occurs when an EventSub subscription with the same specification already exists.
+    /// </summary>
+    /// <param name="Id">The id of the existing subscription.</param>
     public record SubscriptionAlreadyExistsError(EventSubSubscriptionId Id)
         : Error($"A subscription already exists with the specified type and condition.");
 
+    /// <inheritdoc/>
     protected override string Path => "/eventsub/subscriptions";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Post;
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext
     {
         get => field ?? Subscription.AuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     public override object? ContentObject => (CreateEventSubSubscriptionRequestData)Subscription;
 
     /// <summary>
@@ -86,6 +95,7 @@ public partial record CreateEventSubSubscriptionRequest
     /// </summary>
     public required EventSubSubscriptionSpecification Subscription { get; init; }
 
+    /// <inheritdoc/>
     public override ValueTask<TwitchResponse<CreateEventSubSubscriptionResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
         => response.StatusCode switch
         {
@@ -109,6 +119,11 @@ internal record CreateEventSubSubscriptionRequestData
     public required IReadOnlyDictionary<ConditionKey, object> Condition { get; init; }
     [JsonPropertyName("transport")]
     public required EventSubSubscriptionTransportSpecification Transport { get; init; }
+    /// <summary>
+    /// Whether notifications are batched, so that a single notification can contain multiple events.
+    /// Must be <see langword="true"/> for <see cref="EventSubSubscriptionType.DropEntitlementGrant"/> subscriptions,
+    /// and <see langword="false"/> or omitted for all other subscription types.
+    /// </summary>
     [JsonPropertyName("is_batching_enabled")]
     public bool? IsBatchingEnabled => Type == EventSubSubscriptionTypeName.DropEntitlementGrant
         ? true : null;

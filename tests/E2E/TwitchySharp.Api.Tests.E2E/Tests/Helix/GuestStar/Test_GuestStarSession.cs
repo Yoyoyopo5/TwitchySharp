@@ -183,8 +183,7 @@ public class Test_GuestStarSession(TwitchClientFixture fixture)
             {
                 IsAudioEnabled = true,
                 IsLive = true,
-                IsVideoEnabled = true,
-                Volume = new(50)
+                IsVideoEnabled = true
             }
         }, TestName, ct);
 

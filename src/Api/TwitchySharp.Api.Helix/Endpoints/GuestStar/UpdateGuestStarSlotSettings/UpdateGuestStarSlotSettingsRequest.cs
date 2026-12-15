@@ -16,18 +16,22 @@ public record UpdateGuestStarSlotSettingsRequest
     : TwitchHelixRequest<UpdateGuestStarSlotSettingsResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/guest_star/slot_settings";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Patch;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(ModeratorId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageGuestStar, Scope.ModeratorManageGuestStar)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
@@ -36,8 +40,7 @@ public record UpdateGuestStarSlotSettingsRequest
             .Add("slot_id", SlotId)
             .Add("is_audio_enabled", Settings?.IsAudioEnabled?.ToString())
             .Add("is_video_enabled", Settings?.IsVideoEnabled?.ToString())
-            .Add("is_live", Settings?.IsLive?.ToString())
-            .Add("volume", Settings?.Volume?.ToString());
+            .Add("is_live", Settings?.IsLive?.ToString());
 
     /// <summary>
     /// The user id of the broadcaster hosting the Guest Star session.
@@ -66,7 +69,7 @@ public record UpdateGuestStarSlotSettingsRequest
     /// The settings to update.
     /// </summary>
     public required GuestStarSlotSettings Settings { get; init; }
-
+    /// <inheritdoc/>
     public override ValueTask<TwitchResponse<UpdateGuestStarSlotSettingsResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
         => EmptyResponse.Create<UpdateGuestStarSlotSettingsResponseContent>(response, ct);
 }
@@ -91,8 +94,4 @@ public record GuestStarSlotSettings
     /// Generally, this determines whether or not the slot is enabled in any broadcasting software integrations.
     /// </summary>
     public bool? IsLive { get; init; }
-    /// <summary>
-    /// Value from 0-100 that controls the audio volume for shared views containing the slot.
-    /// </summary>
-    public GuestStarVolume? Volume { get; init; }
 }

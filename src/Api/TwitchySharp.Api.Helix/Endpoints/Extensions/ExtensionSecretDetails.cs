@@ -6,7 +6,7 @@
 public record ExtensionSecretDetails
 {
     /// <summary>
-    /// The raw secret that you use with JWT encoding.
+    /// The base64-encoded secret. Decode it to get the key that you use to sign and verify JWTs.
     /// </summary>
     public required ExtensionSecret Content { get; init; }
     /// <summary>

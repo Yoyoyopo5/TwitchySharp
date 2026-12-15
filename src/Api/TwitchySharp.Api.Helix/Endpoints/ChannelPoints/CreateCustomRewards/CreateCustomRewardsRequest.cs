@@ -17,21 +17,26 @@ public record CreateCustomRewardsRequest
     : TwitchHelixRequest<CreateCustomRewardsResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/channel_points/custom_rewards";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Post;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageRedemptions)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId);
+    /// <inheritdoc/>
     public override object? ContentObject => Reward;
 
     /// <summary>
@@ -62,12 +67,12 @@ public record CreateCustomRewardsRequestData
     /// <summary>
     /// The cost of the reward, in Channel Points.
     /// The minimum is 1 point.
+    /// The maximum is 1,000,000,000 points.
     /// </summary>
-    public required long Cost { get; init; }
+    public required int Cost { get; init; }
     /// <summary>
     /// The prompt shown to the viewer when they redeem the reward.
     /// Specify a prompt if <see cref="IsUserInputRequired"/> is <see langword="true"/>.
-    /// The prompt is limited to a maximum of 200 characters.
     /// </summary>
     public string? Prompt { get; init; }
     /// <summary>

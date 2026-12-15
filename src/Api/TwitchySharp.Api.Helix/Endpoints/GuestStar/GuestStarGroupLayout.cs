@@ -17,12 +17,4 @@ public readonly partial record struct GuestStarGroupLayout(string Value)
     /// If there is an active screen share, it is sized larger than the other guests.
     /// </summary>
     public static GuestStarGroupLayout Screenshare { get; } = new("SCREENSHARE");
-    /// <summary>
-    /// All live guests are arranged in a horizontal bar within the browser source.
-    /// </summary>
-    public static GuestStarGroupLayout Horizontal { get; } = new("HORIZONTAL");
-    /// <summary>
-    /// All live guests are arranged in a vertical bar within the browser source.
-    /// </summary>
-    public static GuestStarGroupLayout Vertical { get; } = new("VERTICAL");
 }

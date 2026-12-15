@@ -12,6 +12,6 @@ public record GetBlockedTermsResponseContent
     /// The list is in descending order by <see cref="BlockedTerm.CreatedAt"/> (newest first).
     /// </remarks>
     public required BlockedTerm[] Data { get; init; }
-    /// <inheritdoc cref="Models.Pagination"/>
+    /// <inheritdoc cref="Api.Pagination"/>
     public required Pagination Pagination { get; init; }
 }

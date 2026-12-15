@@ -1,6 +1,6 @@
 ﻿namespace TwitchySharp.Api.Helix.Search;
 /// <summary>
-/// Gets the channels that match the specified query and have streamed content within the past 6 months.
+/// Gets the channels that match the specified query.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -12,14 +12,18 @@ public record SearchChannelsRequest
     : TwitchHelixRequest<SearchChannelsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<ITwitchRequestAuthenticationContext<TwitchIdentity>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/search/channels";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("query", Query)
             .Add("live_only", LiveOnly?.ToString())
             .Add("first", First?.ToString())
             .Add("after", After?.Value);
+    /// <inheritdoc/>
     public ITwitchRequestAuthenticationContext<TwitchIdentity> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 
@@ -27,10 +31,8 @@ public record SearchChannelsRequest
     /// The query string to search channels with.
     /// </summary>
     /// <remarks>
-    /// The request will return channels where the beginning of the broadcaster's name or category matches the query.
-    /// The comparison is case insensitive.
-    /// If query is <c>"angel_of_death"</c>, it matches all names that begin with angel_of_death.
-    /// However, if query is a phrase like <c>"angel of death"</c>, it matches to names starting with angelofdeath or names starting with angel_of_death.
+    /// The comparison is case insensitive, and close misspellings can also match.
+    /// For example, the query string <c>"angel of death"</c> can match names that begin with <c>angelofdeath</c> or <c>angel_of_death</c>.
     /// </remarks>
     public required string Query { get; init; }
 
@@ -38,10 +40,12 @@ public record SearchChannelsRequest
     /// Determines whether the response includes only channels that are currently streaming live.
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// The comparison depends on the value of this parameter.
+    /// If it is <see langword="false"/>, the <see cref="Query"/> matches on the beginning of the broadcaster's login (username) and display name.
+    /// However, if it is <see langword="true"/>, the <see cref="Query"/> matches on the broadcaster's login, display name, and category name.
+    /// </para>
     /// Defaults to <see langword="false"/>.
-    /// The comparison also depends on the value of this parameter.
-    /// If it is <see langword="false"/>, the API matches on the broadcaster's login (username).
-    /// However, if it is <see langword="true"/>, the API matches on the broadcaster's name and category name.
     /// </remarks>
     public bool? LiveOnly { get; init; }
 

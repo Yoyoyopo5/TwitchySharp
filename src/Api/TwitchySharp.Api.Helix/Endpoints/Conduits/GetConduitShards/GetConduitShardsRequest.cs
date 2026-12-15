@@ -15,13 +15,17 @@ public record GetConduitShardsRequest
     : TwitchHelixRequest<GetConduitShardsResponseContent>, IForwardPageableRequest,
     IAuthenticatedTwitchRequest<TwitchRequestAuthenticationContext<TwitchIdentity.Client>>
 {
+    /// <inheritdoc/>
     protected override string Path => "/eventsub/conduits/shards";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Get;
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("conduit_id", ConduitId)
             .Add("status", Status?.Value)
             .Add("after", After?.ToString());
+    /// <inheritdoc/>
     public TwitchRequestAuthenticationContext<TwitchIdentity.Client> AuthenticationContext { get; init; }
         = TwitchRequestAuthenticationContext.Default;
 

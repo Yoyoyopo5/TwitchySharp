@@ -10,7 +10,7 @@ public record GetBannedUsersResponseContent
     /// </summary>
     public required BannedUser[] Data { get; init; }
     /// <summary>
-    /// <inheritdoc cref="Models.Pagination"/>
+    /// <inheritdoc cref="Api.Pagination"/>
     /// </summary>
     public required Pagination Pagination { get; init; }
 }

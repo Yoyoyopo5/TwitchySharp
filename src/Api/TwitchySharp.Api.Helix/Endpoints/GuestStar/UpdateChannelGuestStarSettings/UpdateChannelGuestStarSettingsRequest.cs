@@ -13,21 +13,26 @@ public record UpdateChannelGuestStarSettingsRequest
     : TwitchHelixRequest<UpdateChannelGuestStarSettingsResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/guest_star/channel_settings";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Patch;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(BroadcasterId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageGuestStar)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId);
+    /// <inheritdoc/>
     public override object? ContentObject => Settings;
 
     /// <summary>
@@ -43,6 +48,7 @@ public record UpdateChannelGuestStarSettingsRequest
     /// </summary>
     public required UpdateChannelGuestStarSettingsRequestData Settings { get; init; }
 
+    /// <inheritdoc/>
     public override ValueTask<TwitchResponse<UpdateChannelGuestStarSettingsResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
         => EmptyResponse.Create<UpdateChannelGuestStarSettingsResponseContent>(response, ct);
 }

@@ -14,13 +14,23 @@ public record GetBroadcasterSubscriptionsResponseContent
     /// <summary>
     /// The total number of users that subscribe to this broadcaster.
     /// </summary>
-    public required int Total { get; init; }
+    /// <remarks>
+    /// <para>
+    /// This is <see langword="null"/> if <see cref="GetBroadcasterSubscriptionsRequest.UserIds"/> was specified.
+    /// </para>
+    /// </remarks>
+    public int? Total { get; init; }
     /// <summary>
     /// The current number of subscriber points earned by this broadcaster. 
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Points are based on the subscription tier of each user that subscribes to this broadcaster. 
     /// For example, a Tier 1 subscription is worth 1 point, Tier 2 is worth 2 points, and Tier 3 is worth 6 points.
+    /// </para>
+    /// <para>
+    /// This is <see langword="null"/> if <see cref="GetBroadcasterSubscriptionsRequest.UserIds"/> was specified.
+    /// </para>
     /// </remarks>
-    public required int Points { get; init; }
+    public int? Points { get; init; }
 }

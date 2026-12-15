@@ -13,5 +13,8 @@ public record MarkedVideo
     /// <summary>
     /// The markers for the video.
     /// </summary>
+    /// <remarks>
+    /// The list is in ascending order by <see cref="VideoMarker.PositionSeconds"/>.
+    /// </remarks>
     public required VideoMarker[] Markers { get; init; }
 }

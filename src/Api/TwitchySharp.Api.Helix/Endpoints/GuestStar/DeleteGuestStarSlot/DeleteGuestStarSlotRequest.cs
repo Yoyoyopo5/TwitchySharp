@@ -15,18 +15,22 @@ public record DeleteGuestStarSlotRequest
     : TwitchHelixRequest<DeleteGuestStarSlotResponseContent>,
     IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
 {
+    /// <inheritdoc/>
     protected override string Path => "/guest_star/slot";
+    /// <inheritdoc/>
     public override HttpMethod Method => HttpMethod.Delete;
     private UserWithScopesAuthenticationContext DefaultAuthenticationContext => new()
     {
         Identity = new TwitchIdentity.User(ModeratorId),
         ValidScopes = ImmutableHashSet.Create(Scope.ChannelManageGuestStar, Scope.ModeratorManageGuestStar)
     };
+    /// <inheritdoc/>
     public UserWithScopesAuthenticationContext AuthenticationContext
     {
         get => field ?? DefaultAuthenticationContext;
         init;
     }
+    /// <inheritdoc/>
     protected override HttpQueryParameters QueryParameters
         => new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
@@ -68,7 +72,7 @@ public record DeleteGuestStarSlotRequest
     /// Determines whether the user should be reinvited to the session, sending them back to the invite queue.
     /// </summary>
     public bool? ShouldReinviteGuest { get; init; }
-
+    /// <inheritdoc/>
     public override ValueTask<TwitchResponse<DeleteGuestStarSlotResponseContent>> CreateResponse(HttpResponseMessage response, CancellationToken ct)
         => EmptyResponse.Create<DeleteGuestStarSlotResponseContent>(response, ct);
 }
