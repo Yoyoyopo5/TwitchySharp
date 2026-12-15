@@ -22,9 +22,11 @@ public class Test_GetExtensionLiveChannels(TwitchClientFixture fixture)
 
         TwitchResponse<GetExtensionLiveChannelsResponseContent> response = await _fixture.GetTwitchApiClient().SendAsync(request, TestName, TestContext.Current.CancellationToken);
 
+        Assert.SkipWhen(response.Error is UnexpectedHttpStatusCodeError { StatusCode: System.Net.HttpStatusCode.NotFound }, "The extension is not released.");
+
         Assert.Null(response.Error);
         Assert.NotNull(response.Content);
 
-        Assert.SkipWhen(response.Content.Data.Length == 0, "The extension was not found or is not being used on any live channels.");
+        Assert.SkipWhen(response.Content.Data.Length == 0, "The extension is not being used on any live channels.");
     }
 }
