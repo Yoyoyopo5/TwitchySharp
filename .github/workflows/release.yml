@@ -1,0 +1,156 @@
+name: Release
+
+# Push a tag such as v2.0.0 or v2.0.0-beta.4 to build, test, pack and publish.
+# Publishing to nuget.org stays inert until the repository variable NUGET_USER
+# is set (see docs/ci.md).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  version:
+    name: Validate tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - id: v
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          # SemVer 2.0.0 (https://semver.org) with optional prerelease; build metadata is not accepted.
+          re='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?$'
+          if ! [[ "$version" =~ $re ]]; then
+            echo "::error::Tag '$TAG' is not vMAJOR.MINOR.PATCH[-prerelease]"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Note when publishing is disabled
+        if: ${{ vars.NUGET_USER == '' }}
+        run: echo "::notice::Repository variable NUGET_USER is not set; packages will be built and attached to the GitHub Release but not pushed to nuget.org."
+
+  ci:
+    name: CI
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  pack:
+    name: Pack ${{ needs.version.outputs.version }}
+    needs: [version, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+            11.0.x
+
+      - name: Pack
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: dotnet pack TwitchySharp.slnx -c Release -p:Version="$VERSION" -o artifacts/packages
+
+      - name: Upload release packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-packages
+          path: artifacts/packages/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish to nuget.org
+    needs: [version, pack]
+    # Skipped (not failed) until the owner sets the NUGET_USER repository variable.
+    if: ${{ vars.NUGET_USER != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Add required reviewers to this environment to gate every publish.
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write # OIDC token for NuGet trusted publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-packages
+          path: packages
+
+      # Trusted publishing: exchanges the GitHub OIDC token for a short-lived
+      # (about 1 hour) nuget.org API key. No long-lived secret is stored.
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      # Dependency order: a package is pushed after everything it references.
+      # Pushing a .nupkg also pushes the .snupkg symbols package next to it.
+      - name: Push packages
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          for id in \
+            TwitchySharp.Core \
+            TwitchySharp.Api \
+            TwitchySharp.Api.Authentication \
+            TwitchySharp.Api.Helix \
+            TwitchySharp.EventSub \
+            TwitchySharp.EventSub.Webhooks \
+            TwitchySharp.EventSub.Webhooks.AspNetCore \
+            TwitchySharp.EventSub.Websocket; do
+            dotnet nuget push "packages/$id.$VERSION.nupkg" \
+              --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
+
+  github-release:
+    name: GitHub Release
+    needs: [version, pack, publish]
+    # Run even when publish was skipped; never after a failed publish.
+    if: ${{ !cancelled() && needs.pack.result == 'success' && needs.publish.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-packages
+          path: packages
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          flags=(--generate-notes --verify-tag)
+          if [[ "$PRERELEASE" == "true" ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" "${flags[@]}" --title "$TAG" packages/*.nupkg packages/*.snupkg
