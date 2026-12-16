@@ -15,8 +15,9 @@ public static class WebsocketFixtureExtensions
     {
         public async ValueTask DisposeAsync()
         {
-            ServiceScope.Dispose();
+            // Stop the clients first: they resolve services from the scope while handling messages.
             await Stop(Ct);
+            ServiceScope.Dispose();
         }
 
         public async Task SendMessage<TPayload>(EventSubWebsocketMessage<TPayload> message, CancellationToken ct)

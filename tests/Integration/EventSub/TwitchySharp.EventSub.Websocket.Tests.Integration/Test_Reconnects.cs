@@ -37,11 +37,14 @@ public class Test_Reconnects(WebsocketFixture fixture) : IClassFixture<Websocket
         EventSubWebsocketMessage<ReconnectMessagePayload> reconnect = CreateReconnectMessage();
 
         await connection.Handler.WaitForMessage(ct);
+        // The first connection is closed again once the second is promoted, so count opened
+        // connections instead of sampling how many happen to be open.
+        int openedBefore = _fixture.ConnectionsOpened;
         await connection.SendMessage(reconnect, ct);
         await connection.Handler.WaitForMessage(ct);
         await connection.Handler.WaitForMessage(ct);
 
-        Assert.Equal(2, _fixture.OpenWebsockets.Count);
+        Assert.Equal(1, _fixture.ConnectionsOpened - openedBefore);
     }
 
     [Fact]
@@ -59,7 +62,7 @@ public class Test_Reconnects(WebsocketFixture fixture) : IClassFixture<Websocket
         }
 
         await connection.DisposeAsync();
-        await Task.Delay(25, ct); // Wait for clients to close.
+        await _fixture.WaitForOpenWebsockets(count => count == 0, ct); // Wait for clients to close.
 
         Assert.Empty(_fixture.OpenWebsockets);
     }

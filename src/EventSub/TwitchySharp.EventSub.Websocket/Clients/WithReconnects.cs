@@ -1,4 +1,5 @@
-﻿using TwitchySharp.EventSub.Websocket.Functional;
+﻿using System.Runtime.CompilerServices;
+using TwitchySharp.EventSub.Websocket.Functional;
 using TwitchySharp.Infrastructure.Functional;
 
 namespace TwitchySharp.EventSub.Websocket.Clients;
@@ -32,6 +33,9 @@ public static class StartEventSubWebsocketClientExtensions
 
             // disposed during stop
             CancellationTokenSource wrapperCts = new();
+            // Captured once: reading wrapperCts.Token after stop disposed it throws ObjectDisposedException,
+            // and messages from a client can still be delivered after the wrapper has been stopped.
+            CancellationToken wrapperToken = wrapperCts.Token;
             // register on the start cancellation token so if we cancel during startup (before we get the stop function),
             // the wrapper cts is still disposed (but it is not disposed if we successfully start).
             await using CancellationTokenRegistration disposeWrapperCts = ct.Register(() => wrapperCts.Dispose());
@@ -60,58 +64,83 @@ public static class StartEventSubWebsocketClientExtensions
 
             async Task<StopWebsocketClient> startNewClient(EventSubWebsocketUrl url, CancellationToken ct)
             {
-                // We initialize a StopWebsocketClient variable to pass into the pipeline.
-                // This is then set when the client is actually started, so the pipeline
-                // should never see it as a null reference.
-                StopWebsocketClient? stopClient = null;
-                stopClient = await startClient(createReconnectPipelineFor(() => stopClient!), url, ct);
-                return stopClient;
+                // The welcome message can be delivered before the start function returns, so the
+                // pipeline waits on this task (completed once the client is registered as pending)
+                // instead of reading a possibly unset variable.
+                StrongBox<bool> welcomed = new(false);
+                TaskCompletionSource<StopWebsocketClient> registered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                try
+                {
+                    StopWebsocketClient stopClient = await startClient(createReconnectPipelineFor(registered.Task, welcomed), url, ct);
+                    await setPending(stopClient, ct);
+                    registered.SetResult(stopClient);
+                    // A welcome that arrived during start could not promote the client yet. Do it before returning,
+                    // so a reconnect message right after start cannot see this client as a replaceable pending one.
+                    if (Volatile.Read(ref welcomed.Value))
+                        await promoteToCurrent(registered.Task, ct);
+                    return stopClient;
+                }
+                catch (Exception ex)
+                {
+                    registered.TrySetException(ex);
+                    throw;
+                }
             }
 
             async Task startAndSetPending(EventSubWebsocketUrl url, CancellationToken ct)
-                => await setPending(await startNewClient(url, ct), ct);
+                => await startNewClient(url, ct);
 
-            ProcessWebsocketMessage createReconnectPipelineFor(Func<StopWebsocketClient> getClient)
+            async Task promoteToCurrent(Task<StopWebsocketClient> registeredClient, CancellationToken ct)
             {
-                Task promoteToCurrent(CancellationToken ct) => semaphore.Concurrently(async () =>
+                // Wait outside the semaphore: registering the client takes it too.
+                StopWebsocketClient client = await registeredClient.WaitAsync(ct);
+                await semaphore.Concurrently(async () =>
+                {
+                    if (!ReferenceEquals(pending, client))
                     {
-                        StopWebsocketClient client = getClient();
-                        if (!ReferenceEquals(pending, client))
+                        // This client might be current, so:
+                        if (!ReferenceEquals(current, client))
                         {
-                            // This client might be current, so:
-                            if (!ReferenceEquals(current, client))
-                            {
-                                // Cleanup orphaned instance.
-                                await client(ct);
-                            }
-                            return;
+                            // Cleanup orphaned instance.
+                            await client(ct);
                         }
-                        if (current is not null)
-                        {
-                            // Safe to stop the current instance.
-                            await current(ct);
-                        }
-                        // Promote
-                        current = pending;
-                        pending = null;
-                    })(ct);
+                        return;
+                    }
+                    if (current is not null)
+                    {
+                        // Safe to stop the current instance.
+                        await current(ct);
+                    }
+                    // Promote
+                    current = pending;
+                    pending = null;
+                })(ct);
+            }
 
+            ProcessWebsocketMessage createReconnectPipelineFor(Task<StopWebsocketClient> registeredClient, StrongBox<bool> welcomed)
+            {
                 return pipeline
                     .MapReconnect((reconnectSession, ct) =>
                     {
                         _ = Task.Run(WithTry(
-                                () => startAndSetPending(reconnectSession.ReconnectUrl, wrapperCts.Token),
+                                () => startAndSetPending(reconnectSession.ReconnectUrl, wrapperToken),
                                 onReconnectError.IgnoreCancellationExceptions()
-                                ), wrapperCts.Token);
+                                ), wrapperToken);
                         return ValueTask.CompletedTask;
                     })
                     .MapWelcome((session, ct) =>
                     {
-                        if (pending is not null)
-                            _ = Task.Run(WithTry(
-                                    () => promoteToCurrent(wrapperCts.Token),
-                                    onReconnectError.IgnoreCancellationExceptions()
-                                    ), wrapperCts.Token);
+                        Volatile.Write(ref welcomed.Value, true);
+                        // Every connection's welcome promotes it. This includes the first one, which
+                        // may arrive before the start function has returned.
+                        // Not started on the thread pool: when the client is already registered and the semaphore is free,
+                        // the promotion state change completes synchronously before the next message is processed, so it
+                        // cannot be overtaken by a reconnect started from a later message. Only the (slow) stop of the
+                        // previous client continues asynchronously.
+                        _ = WithTry(
+                            () => promoteToCurrent(registeredClient, wrapperToken),
+                            onReconnectError.IgnoreCancellationExceptions()
+                            )();
                         return ValueTask.CompletedTask;
                     });
             }

@@ -1,4 +1,5 @@
 ﻿using TwitchySharp.EventSub.Websocket.Functional;
+using TwitchySharp.EventSub.Websocket.Idempotency;
 
 namespace TwitchySharp.EventSub.Websocket.Tests.Integration;
 
@@ -21,7 +22,7 @@ public class Test_Idempotency(WebsocketFixture fixture) : IClassFixture<Websocke
     [Fact]
     public async Task RecieveUniqueMessageIds_HandlerAcceptsBoth()
     {
-        CancellationToken ct = TestContext.Current.CreateLinkedCancellationToken(TimeSpan.FromMilliseconds(200));
+        CancellationToken ct = TestContext.Current.CreateLinkedCancellationToken(TimeSpan.FromSeconds(1));
         await using WebsocketFixtureExtensions.ConnectionScope connection
             = await _fixture.CreateTestConnection(ct);
 
@@ -47,8 +48,11 @@ public class Test_Idempotency(WebsocketFixture fixture) : IClassFixture<Websocke
         await connection.SendMessage(repeat, ct);
         await connection.Handler.WaitForMessage(ct);
         await connection.SendMessage(repeat, ct);
-        await Task.Delay(25, ct); // Since the message won't be received by handler.
+        // A repeated message is reported to the handler as an error rather than as a keepalive,
+        // which gives the test something to wait on instead of sleeping.
+        await connection.Handler.WaitForMessage(ct);
 
         Assert.Equal(1, connection.Handler.KeepaliveCounter);
+        Assert.IsType<IdempotencyError>(connection.Handler.LastError);
     }
 }

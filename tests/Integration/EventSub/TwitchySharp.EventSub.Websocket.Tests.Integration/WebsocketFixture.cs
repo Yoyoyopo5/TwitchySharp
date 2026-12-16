@@ -21,6 +21,23 @@ public class WebsocketFixture : IAsyncLifetime
     public IReadOnlyDictionary<EventSubWebsocketSessionId, WebSocket> OpenWebsockets => _sockets;
     public WebApplication Host { get; }
 
+    private int _connectionsOpened;
+    /// <summary>
+    /// Total number of websocket connections the server has accepted. Monotonic, so tests can
+    /// assert on connections that were opened even if one has already been closed again.
+    /// </summary>
+    public int ConnectionsOpened => Volatile.Read(ref _connectionsOpened);
+
+    /// <summary>
+    /// Waits until <see cref="OpenWebsockets"/> satisfies <paramref name="predicate"/>.
+    /// Bounded by <paramref name="ct"/>.
+    /// </summary>
+    public async Task WaitForOpenWebsockets(Func<int, bool> predicate, CancellationToken ct)
+    {
+        while (!predicate(_sockets.Count))
+            await Task.Delay(1, ct);
+    }
+
     public IServiceScope NewServiceScope()
         => Host.Services.CreateScope();
 
@@ -42,6 +59,7 @@ public class WebsocketFixture : IAsyncLifetime
             EventSubWebsocketSessionId sessionId = new(Guid.NewGuid().ToString());
 
             _sockets.AddOrUpdate(sessionId, ws, (_, w) => w);
+            Interlocked.Increment(ref _connectionsOpened);
 
             await ws.SendEventSubMessage(
                 new EventSubWebsocketMessage<WelcomeMessagePayload>()
@@ -135,17 +153,21 @@ public class WebsocketFixture : IAsyncLifetime
         builder.WebHost.UseTestServer();
         builder.Services.AddScoped<TestHandler>();
         builder.Services.AddScoped<IdempotencyCache>();
-        builder.Services.AddScoped<ProcessWebsocketMessage>(sp
-            => ProcessWebsocketMessage.ByJsonDeserialization()
-                .WithIdempotentMessages((id, ct) => sp.GetRequiredService<IdempotencyCache>().IsRepeated(id, ct))
+        builder.Services.AddScoped<ProcessWebsocketMessage>(sp =>
+        {
+            // Resolved eagerly: a message can still be delivered to a client after the test's scope has
+            // been disposed, and a lazy lookup would then throw ObjectDisposedException.
+            IdempotencyCache idempotencyCache = sp.GetRequiredService<IdempotencyCache>();
+            return ProcessWebsocketMessage.ByJsonDeserialization()
+                .WithIdempotentMessages((id, ct) => idempotencyCache.IsRepeated(id, ct))
                 .MapError(async (e, ct) => TestContext.Current.AddAttachment("pipeline-error", $"{e.GetType().FullName}: {e.Message}"))
                 .MapError(sp.GetRequiredService<TestHandler>().OnError)
                 .MapKeepalive(sp.GetRequiredService<TestHandler>().OnKeepalive)
                 .MapReconnect(sp.GetRequiredService<TestHandler>().OnReconnect)
                 .MapSubscriptionRevoked(sp.GetRequiredService<TestHandler>().OnSubscriptionRevoked)
                 .MapWelcome(sp.GetRequiredService<TestHandler>().OnWelcome)
-                .MapNotification<IEventSubNotification>(sp.GetRequiredService<TestHandler>().OnNotified)
-                );
+                .MapNotification<IEventSubNotification>(sp.GetRequiredService<TestHandler>().OnNotified);
+        });
         return builder;
     }
 
