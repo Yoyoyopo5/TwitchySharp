@@ -24,4 +24,8 @@ public readonly partial record struct AutomodHoldReason(string Value)
     /// This hold reason can occur when the "Hold Hyperlinks for Review" Automod setting is enabled.
     /// </remarks>
     public static AutomodHoldReason BlockedLink { get; } = new("blocked_link");
+    /// <summary>
+    /// The Automod held the message for a reason that is not otherwise categorized.
+    /// </summary>
+    public static AutomodHoldReason Unknown { get; } = new("unknown");
 }

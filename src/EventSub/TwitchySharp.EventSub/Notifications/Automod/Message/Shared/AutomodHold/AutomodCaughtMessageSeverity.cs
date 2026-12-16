@@ -6,7 +6,7 @@ namespace TwitchySharp.EventSub.Notifications;
 /// The level of severity for the caught message.
 /// </summary>
 /// <remarks>
-/// Ranges from 1 to 4.
+/// Ranges from 1 to 4, where 1 is the most severe.
 /// </remarks>
 /// <param name="Value">The integer value of the severity level.</param>
 [Wrapper<int>]

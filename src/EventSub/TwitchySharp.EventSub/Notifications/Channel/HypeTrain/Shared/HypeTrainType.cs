@@ -12,4 +12,5 @@ public readonly partial record struct HypeTrainType(string Value)
     public static HypeTrainType Treasure { get; } = new("treasure");
     public static HypeTrainType GoldenKappa { get; } = new("golden_kappa");
     public static HypeTrainType Regular { get; } = new("regular");
+    public static HypeTrainType Mythic { get; } = new("mythic");
 }

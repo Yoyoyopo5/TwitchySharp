@@ -10,7 +10,7 @@ public record AutomodHold
     /// </summary>
     public required AutomodMessageCategory Category { get; init; }
     /// <summary>
-    /// The level of severity of the held message.
+    /// The level of severity of the held message, where 1 is the most severe.
     /// </summary>
     public required AutomodCaughtMessageSeverity Level { get; init; }
     /// <summary>
