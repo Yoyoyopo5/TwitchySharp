@@ -225,7 +225,14 @@ public class Test_WithReconnects
 
         await Concurrency.RunConcurrently(RECONNECT_COUNT, i => stubProvider.Websockets[0].Receive("reconnect", ct), ct);
 
-        foreach (FakeWebsocket ws in stubProvider.Websockets)
+        // The reconnect clients are started in the background: wait for all of them before welcoming,
+        // otherwise late ones are never welcomed (and enumerating while they are added is unsafe).
+        while (!ct.IsCancellationRequested && stubProvider.Websockets.Count != RECONNECT_COUNT + 1)
+        {
+            await Task.Delay(10, ct);
+        }
+
+        foreach (FakeWebsocket ws in stubProvider.Websockets.ToArray())
         {
             await ws.Receive("welcome", ct);
         }
@@ -238,5 +245,84 @@ public class Test_WithReconnects
         }
 
         Assert.Equal(1, stubProvider.Websockets.Count(ws => ws.Connected));
+    }
+
+    [Fact]
+    public async Task WelcomeReceivedBeforeStartReturns_ThenReconnect_FirstClientStaysConnected()
+    {
+        FakeWebsocketProvider stubProvider = new();
+        // Delivers the welcome message while the start function has not returned yet,
+        // which a real websocket can do as soon as the connection is open.
+        StartEventSubWebsocketClient welcomeDuringStart = async (pipeline, url, ct) =>
+        {
+            StopWebsocketClient stop = await stubProvider.StartNew(pipeline, url, ct);
+            // Only the first connection welcomes during start, the reconnect connection never does.
+            if (stubProvider.Websockets.Count == 1)
+                await stubProvider.Websockets[0].Receive("welcome", ct);
+            return stop;
+        };
+        StartEventSubWebsocketClient reconnectListen = welcomeDuringStart.WithReconnects();
+
+        CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cts.CancelAfter(TimeSpan.FromSeconds(5));
+        CancellationToken ct = cts.Token;
+
+        await reconnectListen(_stubProcess, new("wss://original-url.com"), ct);
+        await stubProvider.Websockets[0].Receive("reconnect", ct);
+
+        while (!ct.IsCancellationRequested && stubProvider.Websockets.Count != 2)
+        {
+            await Task.Delay(10, ct);
+        }
+        // Let the second start finish and any (unwanted) stop of the first client settle.
+        await Task.Delay(300, ct);
+
+        // The first client was promoted by its welcome, so starting the reconnect client must not stop it
+        // until the reconnect client has itself welcomed.
+        Assert.Equal(2, stubProvider.Websockets.Count);
+        Assert.All(stubProvider.Websockets, ws => Assert.True(ws.Connected));
+    }
+
+    [Fact]
+    public async Task WelcomeReceivedBeforeStartReturns_FirstClientPromotedAndStaysConnected()
+    {
+        FakeWebsocketProvider stubProvider = new();
+        StartEventSubWebsocketClient welcomeDuringStart = async (pipeline, url, ct) =>
+        {
+            StopWebsocketClient stop = await stubProvider.StartNew(pipeline, url, ct);
+            await stubProvider.Websockets[^1].Receive("welcome", ct);
+            return stop;
+        };
+        StartEventSubWebsocketClient reconnectListen = welcomeDuringStart.WithReconnects();
+
+        CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cts.CancelAfter(TimeSpan.FromSeconds(5));
+        CancellationToken ct = cts.Token;
+
+        await reconnectListen(_stubProcess, new("wss://original-url.com"), ct);
+        await Task.Delay(100, ct);
+
+        Assert.True(Assert.Single(stubProvider.Websockets).Connected);
+    }
+
+    [Fact]
+    public async Task MessagesReceivedAfterStop_DoNotThrow()
+    {
+        FakeWebsocketProvider stubProvider = new();
+        StartEventSubWebsocketClient reconnectListen = stubProvider.MockStart.WithReconnects();
+
+        CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cts.CancelAfter(TimeSpan.FromSeconds(5));
+        CancellationToken ct = cts.Token;
+
+        StopWebsocketClient stop = await reconnectListen(_stubProcess, new("wss://original-url.com"), ct);
+        await stop(ct);
+
+        // Previously threw ObjectDisposedException from the disposed internal CancellationTokenSource.
+        Exception? welcome = await Record.ExceptionAsync(() => stubProvider.Websockets[0].Receive("welcome", ct));
+        Exception? reconnect = await Record.ExceptionAsync(() => stubProvider.Websockets[0].Receive("reconnect", ct));
+
+        Assert.Null(welcome);
+        Assert.Null(reconnect);
     }
 }
