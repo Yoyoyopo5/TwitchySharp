@@ -94,6 +94,41 @@ public class Test_AuthorizationCodeGrantUrl
     }
 
     [Fact]
+    public void Uri_WithCodeChallenge_IncludesPkceParameters()
+    {
+        AuthorizationCodeGrantUrl url = new()
+        {
+            ClientId = new ClientId(TestClientId),
+            RedirectUri = new RedirectUri(TestRedirectUri),
+            Scopes = [Scope.ChannelManagePolls],
+            State = TestState,
+            CodeChallenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+        };
+
+        NameValueCollection query = HttpUtility.ParseQueryString(url.Uri.Query);
+
+        Assert.Equal("code", query["response_type"]);
+        Assert.Equal("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", query["code_challenge"]);
+        Assert.Equal("S256", query["code_challenge_method"]);
+    }
+
+    [Fact]
+    public void Uri_WithoutCodeChallenge_OmitsPkceParameters()
+    {
+        AuthorizationCodeGrantUrl url = new()
+        {
+            ClientId = new ClientId(TestClientId),
+            RedirectUri = new RedirectUri(TestRedirectUri),
+            Scopes = [Scope.OpenId]
+        };
+
+        NameValueCollection query = HttpUtility.ParseQueryString(url.Uri.Query);
+
+        Assert.Null(query["code_challenge"]);
+        Assert.Null(query["code_challenge_method"]);
+    }
+
+    [Fact]
     public void Uri_CustomHost_UsesProvidedHost()
     {
         AuthorizationCodeGrantUrl url = new()

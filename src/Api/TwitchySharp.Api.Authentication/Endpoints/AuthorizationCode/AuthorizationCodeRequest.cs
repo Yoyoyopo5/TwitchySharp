@@ -17,14 +17,23 @@ public record AuthorizationCodeRequest
     public override HttpMethod Method => HttpMethod.Post;
     /// <inheritdoc/>
     public override HttpContent? Content
-        => new FormUrlEncodedContent(new Dictionary<string, string>
+    {
+        get
         {
-            { "client_id", ClientId },
-            { "client_secret", ClientSecret },
-            { "code", Code },
-            { "grant_type", "authorization_code" },
-            { "redirect_uri", RedirectUri.Value }
-        });
+            Dictionary<string, string> form = new()
+            {
+                { "client_id", ClientId },
+                { "code", Code },
+                { "grant_type", "authorization_code" },
+                { "redirect_uri", RedirectUri.Value }
+            };
+            if (ClientSecret is { } confidential)
+                form.Add("client_secret", confidential);
+            if (CodeVerifier is not null)
+                form.Add("code_verifier", CodeVerifier);
+            return new FormUrlEncodedContent(form);
+        }
+    }
 
     /// <summary>
     /// The client id of the application.
@@ -33,7 +42,17 @@ public record AuthorizationCodeRequest
     /// <summary>
     /// The client secret of the application.
     /// </summary>
-    public required ClientSecret ClientSecret { get; init; }
+    /// <remarks>
+    /// Required for confidential clients. Leave <see langword="null"/> for public clients using PKCE (see <see cref="CodeVerifier"/>).
+    /// </remarks>
+    public ClientSecret? ClientSecret { get; init; }
+    /// <summary>
+    /// The <see href="https://datatracker.ietf.org/doc/html/rfc7636">PKCE</see> code verifier whose challenge was sent in the <see cref="AuthorizationCodeGrantUrl"/>.
+    /// </summary>
+    /// <remarks>
+    /// Optional. Required when a <see cref="AuthorizationCodeGrantUrl.CodeChallenge"/> was used.
+    /// </remarks>
+    public string? CodeVerifier { get; init; }
     /// <summary>
     /// The code query parameter obtained from the redirect of an <see cref="AuthorizationCodeGrantUrl"/>.
     /// </summary>

@@ -107,20 +107,33 @@ public abstract record AuthorizationUrl
     /// <remarks>
     /// This is generated once per call.
     /// </remarks>
-    public Uri Uri => new UriBuilder
+    public Uri Uri
     {
-        Scheme = Scheme,
-        Host = Host,
-        Path = Path,
-        Query = new HttpQueryParameters()
-            .Add("response_type", string.Join("+", ResponseTypes.Select(x => x.Value)))
-            .Add("client_id", ClientId)
-            .Add("redirect_uri", RedirectUri.Value)
-            .Add("scope", Scopes.FormatScopes())
-            .Add("force_verify", ForceVerify?.ToString())
-            .Add("state", State)
-            .Add("nonce", Nonce)
-            .Add("claims", Claims?.JsonEncode())
-            .ToString()
-    }.Uri;
+        get
+        {
+            HttpQueryParameters query = new HttpQueryParameters()
+                .Add("response_type", string.Join("+", ResponseTypes.Select(x => x.Value)))
+                .Add("client_id", ClientId)
+                .Add("redirect_uri", RedirectUri.Value)
+                .Add("scope", Scopes.FormatScopes())
+                .Add("force_verify", ForceVerify?.ToString())
+                .Add("state", State)
+                .Add("nonce", Nonce)
+                .Add("claims", Claims?.JsonEncode());
+            AddAdditionalParameters(query);
+            return new UriBuilder
+            {
+                Scheme = Scheme,
+                Host = Host,
+                Path = Path,
+                Query = query.ToString()
+            }.Uri;
+        }
+    }
+
+    /// <summary>
+    /// Adds flow-specific query parameters to the authorization URI.
+    /// </summary>
+    /// <param name="query">The query being built.</param>
+    protected virtual void AddAdditionalParameters(HttpQueryParameters query) { }
 }
