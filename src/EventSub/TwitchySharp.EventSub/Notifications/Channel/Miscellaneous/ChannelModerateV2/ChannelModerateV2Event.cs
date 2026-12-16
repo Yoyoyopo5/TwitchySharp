@@ -22,15 +22,24 @@ public record ChannelModerateV2Event
     /// <summary>
     /// The user id of the broadcaster (channel) that the moderation action occurred in within a shared chat.
     /// </summary>
-    public required UserId SourceBroadcasterUserId { get; init; } // Docs are inconsistent on these, I'll leave required unless testing reveals null values
+    /// <remarks>
+    /// Is <see langword="null"/> unless the action happened in another channel in the broadcaster's Shared Chat session.
+    /// </remarks>
+    public UserId? SourceBroadcasterUserId { get; init; }
     /// <summary>
     /// The login (username) of the broadcaster (channel) that the moderation action occurred in within a shared chat.
     /// </summary>
-    public required UserLogin SourceBroadcasterUserLogin { get; init; }
+    /// <remarks>
+    /// <inheritdoc cref="SourceBroadcasterUserId"/>
+    /// </remarks>
+    public UserLogin? SourceBroadcasterUserLogin { get; init; }
     /// <summary>
     /// The display name of the broadcaster (channel) that the moderation action occurred in within a shared chat.
     /// </summary>
-    public required UserName SourceBroadcasterUserName { get; init; }
+    /// <remarks>
+    /// <inheritdoc cref="SourceBroadcasterUserId"/>
+    /// </remarks>
+    public UserName? SourceBroadcasterUserName { get; init; }
     /// <summary>
     /// The user id of the moderator that performed the moderation action.
     /// </summary>
