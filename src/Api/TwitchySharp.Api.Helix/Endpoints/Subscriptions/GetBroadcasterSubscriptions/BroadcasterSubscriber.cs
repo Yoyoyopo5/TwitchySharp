@@ -35,6 +35,10 @@ public record BroadcasterSubscriber
     /// </summary>
     public required bool IsGift { get; init; }
     /// <summary>
+    /// Indicates whether the subscription is currently in a free trial.
+    /// </summary>
+    public bool IsFreeTrial { get; init; }
+    /// <summary>
     /// The name of the subscription tier as defined by the broadcaster.
     /// </summary>
     public required string PlanName { get; init; }

@@ -36,4 +36,8 @@ public record ChannelSubscriptionEndEvent
     /// Indicates whether the subscription was a gift.
     /// </summary>
     public required bool IsGift { get; init; }
+    /// <summary>
+    /// Indicates whether the subscription that ended was a free trial that the user never paid for.
+    /// </summary>
+    public bool IsFreeTrial { get; init; }
 }

@@ -30,6 +30,10 @@ public record ChannelChatNotificationResubscription
     /// </summary>
     public bool IsGift { get; init; }
     /// <summary>
+    /// Indicates if the notice is for the start of a free trial.
+    /// </summary>
+    public bool IsFreeTrial { get; init; }
+    /// <summary>
     /// Indicates if the resubscription gifter is anonymous.
     /// Is <see langword="null"/> if <see cref="IsGift"/> is <see langword="false"/>.
     /// </summary>
