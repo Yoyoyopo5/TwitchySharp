@@ -11,7 +11,8 @@ namespace TwitchySharp.Api.Helix.Bits;
 /// which includes both enabled and disabled Power-ups.
 /// </para>
 /// <para>
-/// Requires a user access token that includes <see cref="Scope.BitsRead"/>.
+/// Requires a user access token that includes <see cref="Scope.BitsRead"/> or <see cref="Scope.ChannelManagePowerUps"/>, or
+/// an app access token where the application, through a prior authorization, has one of those scopes for the <see cref="BroadcasterId"/>.
 /// </para>
 /// <para>
 /// See <see href="https://dev.twitch.tv/docs/api/reference#get-custom-power-up">Get Custom Power-Up</see> for more information.
@@ -19,21 +20,22 @@ namespace TwitchySharp.Api.Helix.Bits;
 /// </remarks>
 public record GetCustomPowerUpsRequest
     : TwitchHelixRequest<GetCustomPowerUpsResponseContent>,
-    IAuthenticatedTwitchRequest<UserWithScopesAuthenticationContext>
+    IAuthenticatedTwitchRequest<UserSupportingPriorAuthorizationAuthenticationContext>
 {
     public override HttpMethod Method => HttpMethod.Get;
     protected override string Path => "/bits/custom_power_ups";
     protected override HttpQueryParameters? QueryParameters =>
         new HttpQueryParameters()
             .Add("broadcaster_id", BroadcasterId)
-            .Add("id", PowerUpIds?.Select(x => x.ToString()));
+            .Add("id", PowerUpIds?.Select(x => x.ToString()))
+            .Add("only_manageable_rewards", OnlyManageablePowerUps?.ToString().ToLowerInvariant());
 
-    public UserWithScopesAuthenticationContext AuthenticationContext
+    public UserSupportingPriorAuthorizationAuthenticationContext AuthenticationContext
     {
-        get => field ?? new UserWithScopesAuthenticationContext()
+        get => field ?? new UserSupportingPriorAuthorizationAuthenticationContext()
         {
             Identity = new TwitchIdentity.User(BroadcasterId),
-            ValidScopes = ImmutableHashSet.Create(Scope.BitsRead)
+            ValidScopes = ImmutableHashSet.Create(Scope.BitsRead, Scope.ChannelManagePowerUps)
         };
         init;
     }
@@ -54,4 +56,14 @@ public record GetCustomPowerUpsRequest
     /// Duplicate ids are ignored.
     /// </remarks>
     public IEnumerable<CustomBitsPowerUpId>? PowerUpIds { get; init; }
+
+    /// <summary>
+    /// Determines whether the response contains only the custom power-ups that the app may manage.
+    /// </summary>
+    /// <remarks>
+    /// Set to <see langword="true"/> to get only the custom power-ups that the app may manage
+    /// (the app is identified by the client id of the request).
+    /// The default is <see langword="false"/>.
+    /// </remarks>
+    public bool? OnlyManageablePowerUps { get; init; }
 }

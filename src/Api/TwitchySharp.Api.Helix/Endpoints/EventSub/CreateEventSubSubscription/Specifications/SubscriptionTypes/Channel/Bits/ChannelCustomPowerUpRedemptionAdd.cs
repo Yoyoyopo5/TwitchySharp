@@ -8,7 +8,7 @@ namespace TwitchySharp.Api.Helix.EventSub.Subscriptions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Requires a user access token that includes <see cref="Scope.BitsRead"/>.
+/// Requires a user access token that includes <see cref="Scope.BitsRead"/> or <see cref="Scope.ChannelManagePowerUps"/>.
 /// </para>
 /// See <see href="https://dev.twitch.tv/docs/eventsub/eventsub-subscription-types/#channelcustom_power_up_redemptionadd">channel.custom_power_up_redemption.add</see> for more information.
 /// </remarks>
@@ -25,7 +25,7 @@ public sealed record ChannelCustomPowerUpRedemptionAdd(UserId BroadcasterUserId,
     public override EventSubSubscriptionAuthenticationContext.UserAuthorized AuthenticationContext { get; } = new()
     {
         Identity = new TwitchIdentity.User(BroadcasterUserId),
-        ValidScopes = ImmutableHashSet.Create(Scope.BitsRead)
+        ValidScopes = ImmutableHashSet.Create(Scope.BitsRead, Scope.ChannelManagePowerUps)
     };
 
     public override IReadOnlyDictionary<ConditionKey, object> Condition { get; }
