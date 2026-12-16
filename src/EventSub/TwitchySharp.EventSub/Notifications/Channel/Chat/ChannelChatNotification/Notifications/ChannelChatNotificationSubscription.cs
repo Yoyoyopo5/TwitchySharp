@@ -17,4 +17,8 @@ public record ChannelChatNotificationSubscription
     /// The number of months the subscription is for.
     /// </summary>
     public required int DurationMonths { get; init; }
+    /// <summary>
+    /// Indicates if the notice is for the start of a free trial.
+    /// </summary>
+    public bool IsFreeTrial { get; init; }
 }

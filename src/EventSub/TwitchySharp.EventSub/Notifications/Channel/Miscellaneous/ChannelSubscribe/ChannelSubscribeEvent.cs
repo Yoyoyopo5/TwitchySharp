@@ -37,4 +37,8 @@ public record ChannelSubscribeEvent
     /// Indicates whether the subscription is a gift.
     /// </summary>
     public required bool IsGift { get; init; }
+    /// <summary>
+    /// Indicates whether the notification is for the start of a free trial.
+    /// </summary>
+    public bool IsFreeTrial { get; init; }
 }

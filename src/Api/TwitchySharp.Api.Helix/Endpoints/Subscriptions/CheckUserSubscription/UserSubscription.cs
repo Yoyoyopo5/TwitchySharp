@@ -20,6 +20,8 @@ public record UserSubscription
     public UserName? GifterName { get; init; }
     /// <inheritdoc cref="BroadcasterSubscriber.IsGift"/>
     public required bool IsGift { get; init; }
+    /// <inheritdoc cref="BroadcasterSubscriber.IsFreeTrial"/>
+    public bool IsFreeTrial { get; init; }
     /// <inheritdoc cref="BroadcasterSubscriber.Tier"/>
     public required SubscriptionTier Tier { get; init; }
 }
