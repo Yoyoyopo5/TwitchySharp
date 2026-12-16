@@ -1,0 +1,48 @@
+name: Track Twitch changelog
+
+# Opens one issue per new Twitch Developers changelog entry (#99), in the
+# "Twitch Developers update YYYY-MM-DD" format used for #98's sub-issues.
+# Scheduled runs file issues; manual runs are a dry run unless `apply` is ticked.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # weekly, Monday 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Create the issues (unchecked = dry run, only prints them)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: track-changelog
+  cancel-in-progress: false
+
+jobs:
+  track:
+    name: Track changelog
+    # Do not run the schedule on forks.
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'Yoyoyopo5/TwitchySharp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test the tracker
+        run: python3 -I -m unittest discover -s .github/scripts/tests
+
+      - name: Track changelog entries
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$APPLY" = "true" ]; then args+=(--apply); fi
+          python3 -I .github/scripts/track-changelog.py "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
