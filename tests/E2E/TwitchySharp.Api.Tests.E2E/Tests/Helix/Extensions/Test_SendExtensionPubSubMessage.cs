@@ -26,6 +26,11 @@ public class Test_SendExtensionPubSubMessage(TwitchClientFixture fixture)
         CancellationToken ct = TestContext.Current.CancellationToken;
 
         TwitchResponse<SendExtensionPubSubMessageResponseContent> response = await client.SendAsync(globalRequest, TestName, ct);
+        E2ESkip.WhenStatus(
+            response.Error,
+            E2EPrerequisite.KnownTwitchIssue,
+            "Twitch returns 403 for the \"global\" PubSub target (see issue #81).",
+            System.Net.HttpStatusCode.Forbidden);
         Assert.Null(response.Error);
     }
 

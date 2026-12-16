@@ -25,7 +25,11 @@ public class Test_GetReleasedExtensions(TwitchClientFixture fixture)
 
         TwitchResponse<GetReleasedExtensionsResponseContent> response = await _fixture.GetTwitchApiClient().SendAsync(request, TestName, TestContext.Current.CancellationToken);
 
-        Assert.SkipWhen(response.Error is UnexpectedHttpStatusCodeError e && e.StatusCode == HttpStatusCode.NotFound, "The extension was not found or is not released.");
+        E2ESkip.WhenStatus(
+            response.Error,
+            E2EPrerequisite.NeedsReleasedExtension,
+            "Twitch returned 404: the extension was not found or has no released versions.",
+            HttpStatusCode.NotFound);
         Assert.Null(response.Error);
     }
 }

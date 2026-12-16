@@ -113,7 +113,7 @@ public static class TwitchTestApplicationExtensions
     {
         if (fixture.GetAuthorizingConfigForEndpoint<T>(endpointName) is T config)
             return config;
-        Assert.Skip($"No {typeof(T).Name} found for endpoint {endpointName}.");
+        Assert.Skip(E2ESkip.MissingConfigurationReason(typeof(T), endpointName));
         return default;
     }
 

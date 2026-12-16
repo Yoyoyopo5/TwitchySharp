@@ -19,6 +19,7 @@
   <Folder Name="/tests/Unit/">
     <Project Path="tests/Unit/TwitchySharp.Core.Tests.Unit/TwitchySharp.Core.Tests.Unit.csproj" />
     <Project Path="tests/Unit/TwitchySharp.Tests.Unit.Toolkit/TwitchySharp.Tests.Unit.Toolkit.csproj" />
+    <Project Path="tests/Unit/TwitchySharp.Tests.E2E.Toolkit.Tests.Unit/TwitchySharp.Tests.E2E.Toolkit.Tests.Unit.csproj" />
   </Folder>
   <Folder Name="/tests/Unit/Api/">
     <Project Path="tests/Unit/Api/TwitchySharp.Api.Authentication.Tests.Unit/TwitchySharp.Api.Authentication.Tests.Unit.csproj" />
