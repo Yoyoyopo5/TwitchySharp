@@ -1,0 +1,3 @@
+<Project>
+  <!-- Intentionally empty: stops the repository-level Directory.Build.props from applying to the smoke consumer. -->
+</Project>

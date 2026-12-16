@@ -1,0 +1,6 @@
+<Project>
+  <!-- Intentionally standalone: the consumer uses no central package management. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

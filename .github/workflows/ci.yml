@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build-test:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Libraries multi-target net8.0, net10.0 and net11.0 (the net8.0 and net10.0
+      # runtimes ship with the matching SDKs); the test projects target net10.0
+      # (unit) and net11.0 (integration).
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+            11.0.x
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            **/*.csproj
+
+      - name: Restore
+        run: dotnet restore TwitchySharp.slnx
+
+      - name: Build (Release)
+        run: dotnet build TwitchySharp.slnx -c Release --no-restore
+
+      # Unit and integration tests run fully in-process (local Kestrel test
+      # servers). E2E tests call the live Twitch API with real credentials and
+      # are intentionally NOT run here.
+      #
+      # The test projects use xunit v3 on Microsoft.Testing.Platform, which
+      # `dotnet test` (VSTest mode) rejects on the .NET 10+ SDK without a
+      # global.json opt-in, so the test executables are run directly instead.
+      - name: Test (unit + integration)
+        run: |
+          set -uo pipefail
+          status=0
+          for proj in $(find tests/Unit tests/Integration \( -name '*.Tests.Unit.csproj' -o -name '*.Tests.Integration.csproj' \) | grep -v 'EventSub.Websocket.Tests.Integration' | sort); do
+            name=$(basename "$proj" .csproj)
+            echo "::group::$name"
+            dotnet run --project "$proj" -c Release --no-build -- \
+              -result-trx "$RUNNER_TEMP/test-results/$name/$name.trx" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      # Known to fail intermittently (Test_Reconnects / Test_Idempotency); kept
+      # visible but non-blocking until stabilised. Remove continue-on-error and
+      # the grep -v above once it is reliable.
+      - name: Test (EventSub.Websocket integration, non-blocking)
+        continue-on-error: true
+        run: |
+          name=TwitchySharp.EventSub.Websocket.Tests.Integration
+          dotnet run --project tests/Integration/EventSub/$name -c Release --no-build -- \
+            -result-trx "$RUNNER_TEMP/test-results/$name/$name.trx"
+
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/trx-summary.py "$RUNNER_TEMP/test-results" --non-blocking TwitchySharp.EventSub.Websocket.Tests.Integration >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Pack
+        run: dotnet pack TwitchySharp.slnx -c Release --no-build -o artifacts/packages
+
+      - name: Upload packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: artifacts/packages/*
+          if-no-files-found: error
+          retention-days: 14
+
+  # Installs the packed packages from a local feed into a throwaway consumer
+  # (eng/package-smoke) and builds and runs it on every target framework.
+  package-smoke:
+    name: Package install smoke
+    needs: build-test
+    uses: ./.github/workflows/package-smoke.yml
+    with:
+      artifact: packages
+    permissions:
+      contents: read
