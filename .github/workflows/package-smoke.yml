@@ -1,0 +1,45 @@
+name: Package smoke
+
+# Installs the packed TwitchySharp.* packages into a throwaway consumer project
+# from a local feed (never nuget.org) and builds and runs it on net8.0, net10.0
+# and net11.0. Called by ci.yml and release.yml; see eng/package-smoke.
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Name of the workflow artifact that holds the packed .nupkg files
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  smoke:
+    name: Install packages and build consumer
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The 8.0 SDK brings the net8.0 Microsoft.AspNetCore.App runtime the
+      # consumer needs to run on net8.0.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+            11.0.x
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: artifacts/packages
+
+      - name: Pack, install and run smoke consumer
+        run: eng/package-smoke/run.sh

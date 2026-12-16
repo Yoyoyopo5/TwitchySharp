@@ -14,7 +14,8 @@ and on demand (`workflow_dispatch`). On `ubuntu-latest` it:
 4. writes a per-project result table to the job summary and uploads the TRX files
    as the `test-results` artifact,
 5. runs `dotnet pack` and uploads the `.nupkg`/`.snupkg` files as the `packages`
-   artifact.
+   artifact,
+6. runs the package install smoke (below) against those packages.
 
 Not run in CI: `tests/E2E` (they call the live Twitch API with real credentials;
 they are built but never executed). `TwitchySharp.EventSub.Websocket.Tests.Integration`
@@ -28,6 +29,32 @@ test executables with `dotnet run --project <proj> -- -result-trx <file>`. To
 run the same locally: `dotnet run --project tests/Unit/<project> -c Release`.
 No code coverage is collected: `coverlet.collector` is referenced but does not
 work under Microsoft.Testing.Platform.
+
+### Package install smoke
+
+`.github/workflows/package-smoke.yml` (reusable; called from `ci.yml` after the
+build job, and from `release.yml` before publishing) downloads the packed
+`.nupkg` files into `artifacts/packages` and runs `eng/package-smoke/run.sh`. That
+script restores a throwaway consumer project (`eng/package-smoke`, not part of
+`TwitchySharp.slnx`) whose `nuget.config` takes `TwitchySharp.*` from the local
+feed only (package source mapping) and everything else from nuget.org. The
+consumer references all eight packages, touches a public type in each, builds
+for `net8.0`, `net10.0` and `net11.0`, then runs on each and checks every
+assembly loads from its own package. This catches missing dependencies, wrong
+package metadata and broken multi-targeting that a project-reference build does
+not.
+
+Run it locally:
+
+```sh
+dotnet pack TwitchySharp.slnx -c Release -o artifacts/packages
+eng/package-smoke/run.sh
+```
+
+Running on `net8.0` needs the .NET 8 ASP.NET Core runtime (the 8.0 SDK has it);
+set `DOTNET_ROLL_FORWARD=Major` to run on a newer runtime instead. The script
+uses an isolated NuGet cache under `artifacts/package-smoke`, so a stale cached
+package cannot hide a bad pack.
 
 Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for GitHub
 Actions and NuGet. Actions are pinned by commit SHA.

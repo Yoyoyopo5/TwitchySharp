@@ -79,9 +79,20 @@ jobs:
           path: artifacts/packages/*
           if-no-files-found: error
 
+  # Install the exact versioned packages that will be published into a throwaway
+  # consumer before anything is pushed.
+  package-smoke:
+    name: Package install smoke
+    needs: pack
+    uses: ./.github/workflows/package-smoke.yml
+    with:
+      artifact: release-packages
+    permissions:
+      contents: read
+
   publish:
     name: Publish to nuget.org
-    needs: [version, pack]
+    needs: [version, pack, package-smoke]
     # Skipped (not failed) until the owner sets the NUGET_USER repository variable.
     if: ${{ vars.NUGET_USER != '' }}
     runs-on: ubuntu-latest
@@ -130,9 +141,9 @@ jobs:
 
   github-release:
     name: GitHub Release
-    needs: [version, pack, publish]
+    needs: [version, pack, package-smoke, publish]
     # Run even when publish was skipped; never after a failed publish.
-    if: ${{ !cancelled() && needs.pack.result == 'success' && needs.publish.result != 'failure' }}
+    if: ${{ !cancelled() && needs.pack.result == 'success' && needs.package-smoke.result == 'success' && needs.publish.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

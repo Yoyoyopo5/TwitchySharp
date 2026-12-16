@@ -101,3 +101,14 @@ jobs:
           path: artifacts/packages/*
           if-no-files-found: error
           retention-days: 14
+
+  # Installs the packed packages from a local feed into a throwaway consumer
+  # (eng/package-smoke) and builds and runs it on every target framework.
+  package-smoke:
+    name: Package install smoke
+    needs: build-test
+    uses: ./.github/workflows/package-smoke.yml
+    with:
+      artifact: packages
+    permissions:
+      contents: read
