@@ -15,4 +15,24 @@ public record AuthorizationCodeGrantUrl
     /// Sets the response type to <see cref="TwitchAuthorizationResponseType.Code"/>.
     /// </summary>
     protected override ImmutableHashSet<TwitchAuthorizationResponseType> ResponseTypes { get; init; } = [TwitchAuthorizationResponseType.Code];
+
+    /// <summary>
+    /// The <see href="https://datatracker.ietf.org/doc/html/rfc7636">PKCE</see> code challenge (base64url-encoded SHA-256 hash of the code verifier).
+    /// </summary>
+    /// <remarks>
+    /// Optional. Set this to use the <see href="https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#pkce-enhanced-authorization-code-grant-flow">PKCE-enhanced authorization code grant flow</see>,
+    /// which is intended for apps (public clients) that cannot securely store a client secret.
+    /// When set, <c>code_challenge_method=S256</c> is also sent.
+    /// Use <see cref="PkceCodePair.Generate"/> to create a verifier and challenge, and pass the verifier to <see cref="AuthorizationCodeRequest.CodeVerifier"/>.
+    /// </remarks>
+    public string? CodeChallenge { get; init; }
+
+    /// <inheritdoc/>
+    protected override void AddAdditionalParameters(HttpQueryParameters query)
+    {
+        if (CodeChallenge is null)
+            return;
+        query.Add("code_challenge", CodeChallenge)
+            .Add("code_challenge_method", PkceCodePair.ChallengeMethod);
+    }
 }
