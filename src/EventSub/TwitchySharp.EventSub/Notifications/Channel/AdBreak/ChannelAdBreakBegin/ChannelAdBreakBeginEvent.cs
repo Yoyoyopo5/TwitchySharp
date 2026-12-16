@@ -39,8 +39,11 @@ public record ChannelAdBreakBeginEvent
     public required UserName BroadcasterUserName { get; init; }
     /// <summary>
     /// The id of the user that requested the ad break.
-    /// For ad breaks where <see cref="IsAutomatic"/> is <see langword="true"/>, this will be the same as the <see cref="BroadcasterUserId"/>.
     /// </summary>
+    /// <remarks>
+    /// For ad breaks where <see cref="IsAutomatic"/> is <see langword="true"/>, this will be the same as the <see cref="BroadcasterUserId"/>.
+    /// If the ad break was synchronized from another channel during a co-streamed event, this is the user id of the broadcaster (channel) that ran the original ad break, and <see cref="IsAutomatic"/> reflects that ad break.
+    /// </remarks>
     public required UserId RequesterUserId { get; init; }
     /// <summary>
     /// The login (username) of the user that requested the ad break.
