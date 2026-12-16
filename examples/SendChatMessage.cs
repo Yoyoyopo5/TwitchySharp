@@ -1,5 +1,6 @@
 // This example sends a chat message to the broadcaster's chat as the broadcaster.
 
+using TwitchySharp;
 using TwitchySharp.Api;
 using TwitchySharp.Api.Authentication;
 using TwitchySharp.Api.Helix.Chat;

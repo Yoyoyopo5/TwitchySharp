@@ -1,6 +1,9 @@
 // This example acquires a user access token at startup and uses it to change the user's chat color.
 
+using System.Diagnostics;
 using System.Net;
+using System.Text;
+using TwitchySharp;
 using TwitchySharp.Api;
 using TwitchySharp.Api.Authentication;
 using TwitchySharp.Api.Helix.Chat;
@@ -10,6 +13,9 @@ using TwitchySharp.Api.Helix.Chat;
 ClientId clientId = new("12345");
 ClientSecret clientSecret = new("12345");
 RedirectUri redirectUri = new("http://localhost:5000/");
+
+// The state is sent to Twitch and must come back unchanged on the redirect.
+string authState = Guid.CreateVersion7().ToString();
 
 // Function to set up a simple HTTP listener to receive the code from the browser.
 async Task<string> waitForCode(CancellationToken ct)
@@ -36,7 +42,7 @@ async Task<string> waitForCode(CancellationToken ct)
             await writeResponse("Authentication failed: " + queryCode switch
             {
                 null => "code query parameter was null.",
-                _ when queryState != state => "state query parameter was null or invalid.",
+                _ when queryState != authState => "state query parameter was null or invalid.",
                 _ => "unknown error."
             }, ct);
             throw new Exception("Invalid code request parameters.");
@@ -51,7 +57,6 @@ async Task<string> waitForCode(CancellationToken ct)
     }
 };
 
-string authState = Guid.CreateVersion7().ToString();
 AuthorizationCodeGrantUrl oauthUrl = new()
 {
     ClientId = clientId,
@@ -113,7 +118,7 @@ updateColorRequest = updateColorRequest with
 
 TwitchResponse<UpdateUserChatColorResponseContent> updateColorResponse = await client.SendAsync(updateColorRequest);
 
-if (updateColorRequest.Error is not null)
+if (updateColorResponse.Error is not null)
 {
     Console.WriteLine("An error occurred while changing chat color.");
     return;

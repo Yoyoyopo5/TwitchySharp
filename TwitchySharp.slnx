@@ -46,6 +46,12 @@
     <Project Path="tests/E2E/TwitchySharp.Tests.E2E.Toolkit/TwitchySharp.Tests.E2E.Toolkit.csproj" />
   </Folder>
 
+  <!-- examples/ -->
+  <Folder Name="/examples/">
+    <Project Path="examples/SendChatMessage/SendChatMessage.csproj" />
+    <Project Path="examples/UserAccessToken/UserAccessToken.csproj" />
+  </Folder>
+
   <!-- utils/ -->
   <Folder Name="/utils/">
     <Project Path="utils/AcquireUserAccessToken/AcquireUserAccessToken.csproj" />
