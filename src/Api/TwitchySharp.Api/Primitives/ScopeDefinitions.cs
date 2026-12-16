@@ -90,6 +90,10 @@ public readonly partial record struct Scope
     /// </summary>
     public static Scope ChannelManagePolls { get; } = new("channel:manage:polls");
     /// <summary>
+    /// Manage a channel’s custom Bits Power-ups.
+    /// </summary>
+    public static Scope ChannelManagePowerUps { get; } = new("channel:manage:power_ups");
+    /// <summary>
     /// View a channel’s Channel Points Predictions.
     /// </summary>
     public static Scope ChannelReadPredictions { get; } = new("channel:read:predictions");
