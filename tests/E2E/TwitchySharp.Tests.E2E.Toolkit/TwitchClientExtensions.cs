@@ -25,8 +25,9 @@ public static class TwitchClientExtensions
         UserId broadcasterId,
         CancellationToken ct
         )
-        => Assert.SkipWhen(
+        => E2ESkip.When(
             (await client.GetStream(broadcasterId, ct)) is null,
+            E2EPrerequisite.NeedsLiveBroadcaster,
             "The broadcaster is not live."
             );
 

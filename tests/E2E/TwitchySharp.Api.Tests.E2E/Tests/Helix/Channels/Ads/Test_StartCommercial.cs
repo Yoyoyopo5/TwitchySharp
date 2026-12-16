@@ -35,8 +35,9 @@ public class Test_StartCommercial(TwitchClientFixture fixture)
         //    );
 
         // Min 8 minutes between ads
-        Assert.SkipWhen(
+        E2ESkip.When(
             schedule is not null && schedule.LastAdAt > DateTimeOffset.UtcNow - TimeSpan.FromMinutes(8),
+            E2EPrerequisite.NeedsLiveBroadcaster,
             "The broadcaster's last ad was run too shortly ago."
             );
 

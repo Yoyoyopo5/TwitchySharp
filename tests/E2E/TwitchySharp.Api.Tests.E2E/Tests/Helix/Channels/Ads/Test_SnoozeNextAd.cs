@@ -26,18 +26,21 @@ public class Test_SnoozeNextAd(TwitchClientFixture fixture)
         Assert.NotNull(adScheduleResponse.Content);
         AdSchedule? schedule = adScheduleResponse.Content.Data.SingleOrDefault();
 
-        Assert.SkipWhen(
+        E2ESkip.When(
             schedule is null,
+            E2EPrerequisite.NeedsAccountData,
             "The broadcaster does not have an ad schedule."
             );
 
-        Assert.SkipWhen(
+        E2ESkip.When(
             schedule.SnoozeCount == 0,
-            "The broadcaster does not have any ad snoozes remaining."
+            E2EPrerequisite.NeedsLiveBroadcaster,
+            "The broadcaster does not have any ad snoozes remaining (requires a live stream with a configured ad schedule)."
             );
 
-        Assert.SkipWhen(
+        E2ESkip.When(
             schedule.NextAdAt == DateTimeOffset.MinValue,
+            E2EPrerequisite.NeedsLiveBroadcaster,
             "The broadcaster has no upcoming ad scheduled."
             );
 

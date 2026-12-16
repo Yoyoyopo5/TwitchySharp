@@ -23,9 +23,10 @@ public class Test_GetStreamMarkers(TwitchClientFixture fixture)
 
         Assert.NotNull(getVideosResponse.Content);
 
-        Assert.SkipWhen(
+        E2ESkip.When(
             getVideosResponse.Content.Data.Length == 0,
-            "Broadcaster has no videos :("
+            E2EPrerequisite.NeedsAccountData,
+            "Broadcaster has no videos (stream markers require a VOD)."
             );
 
         GetStreamMarkersRequest request = new()

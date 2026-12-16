@@ -18,11 +18,17 @@ public class Test_DropsEntitlements(TwitchClientFixture fixture)
 
         GetDropsEntitlementsRequest getRequest = new();
         TwitchResponse<GetDropsEntitlementsResponseContent> getResponse = await client.SendAsync(getRequest, TestName, ct);
+        E2ESkip.WhenStatus(
+            getResponse.Error,
+            E2EPrerequisite.NeedsOrgClient,
+            "Twitch rejected the request: Drops entitlements require a client owned by an organization with Drops access.",
+            System.Net.HttpStatusCode.Unauthorized,
+            System.Net.HttpStatusCode.Forbidden);
         Assert.NotNull(getResponse.Content);
 
         if (getResponse.Content.Data.FirstOrDefault()?.Id is not DropsEntitlementId id)
         {
-            Assert.Skip("There are no drops entitlements associated with the client.");
+            E2ESkip.Skip(E2EPrerequisite.NeedsOrgClient, "There are no drops entitlements associated with the client.");
             return;
         }
 
