@@ -9,7 +9,16 @@ namespace TwitchySharp.EventSub.Notifications;
 [Wrapper<string>]
 public readonly partial record struct SuspiciousUserStatus(string Value)
 {
-    public static SuspiciousUserStatus None { get; } = new("none");
+    /// <summary>
+    /// The user is being monitored. Their messages appear in chat.
+    /// </summary>
     public static SuspiciousUserStatus ActiveMonitoring { get; } = new("active_monitoring");
+    /// <summary>
+    /// The user is restricted. Their messages are withheld from chat.
+    /// </summary>
     public static SuspiciousUserStatus Restricted { get; } = new("restricted");
+    /// <summary>
+    /// The user's suspicious user status was removed.
+    /// </summary>
+    public static SuspiciousUserStatus NoTreatment { get; } = new("no_treatment");
 }
