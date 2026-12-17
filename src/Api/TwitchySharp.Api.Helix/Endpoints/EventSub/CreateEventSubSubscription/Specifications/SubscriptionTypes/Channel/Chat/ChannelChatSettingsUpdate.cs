@@ -18,14 +18,8 @@ namespace TwitchySharp.Api.Helix.EventSub.Subscriptions;
 /// Notifications are not sent when <i>only</i> the non-moderator chat delay was changed,
 /// or when an update is performed that sets a setting to the value it already had.
 /// </para>
-/// <para>
-/// <b>Note:</b> if the <see cref="UserId"/> isn't already joined to the chat room,
-/// this subscription counts toward that user's <see href="https://dev.twitch.tv/docs/chat/#concurrent-join-limits">chat join limits</see>.
-/// </para>
-/// <para>
-/// <b>Note:</b> the <see cref="UserId"/> must be able to join the broadcaster's chat room.
-/// If that user is banned from the channel, or either account is suspended, the subscription request fails with 403 Forbidden, and an existing subscription is revoked.
-/// </para>
+/// <inheritdoc cref="ChannelChatMessage" path="/remarks/para[@id = 'user-already-joined-note']"/>
+/// <inheritdoc cref="ChannelChatMessage" path="/remarks/para[@id = 'banned-user-note']"/>
 /// <para>
 /// Requires a user access token that includes <see cref="Scope.UserReadChat"/>, or
 /// an app access token where the <paramref name="UserId"/> has created a user access token with <see cref="Scope.UserBot"/> and <see cref="Scope.ChannelBot"/> (from broadcaster or moderator status).
